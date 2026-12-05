@@ -40,8 +40,8 @@ export async function renderMeters(root, ctx) {
         <div class="row-between"><b class="code">${esc(u.room.code)}</b>${u.missing.length ? '<span class="tag yellow">Chưa ghi</span>' : '<span class="tag green">Đã ghi</span>'}</div>
         ${u.types.map(t => { const r = u.cur[t]; const prev = r ? r.prev : u.prevOf(t); return `<div class="meter-row">
           <span class="mlabel">${t === 'electric' ? '⚡ Điện' : t === 'tap' ? '🚰 Nước máy' : '🪣 Nước giếng'}</span>
-          <span class="old">Cũ <b>${prev}</b></span>
-          <input class="mnew" inputmode="decimal" type="number" min="0" data-t="${t}" data-prev="${prev}" value="${r ? r.curr : ''}" ${edit ? '' : 'disabled'} aria-label="Số mới ${METER_LABEL[t]} phòng ${esc(u.room.code)}">
+          ${prev == null ? `<label class="old">Cũ <input class="mold" inputmode="decimal" type="number" min="0" data-t="${t}" ${edit ? '' : 'disabled'} placeholder="số cũ" aria-label="Số cũ ${METER_LABEL[t]} phòng ${esc(u.room.code)}"></label>` : `<span class="old">Cũ <b>${prev}</b></span>`}
+          <input class="mnew" inputmode="decimal" type="number" min="0" data-t="${t}" data-prev="${prev ?? ''}" value="${r ? r.curr : ''}" ${edit ? '' : 'disabled'} aria-label="Số mới ${METER_LABEL[t]} phòng ${esc(u.room.code)}">
           <span class="use" data-use="${t}">${r ? `${r.usage} ${UNIT[t]}` : ''}</span></div>`; }).join('')}
         <p class="warn-line" data-warn></p>
         ${edit ? `<button class="btn primary" data-save>${u.missing.length ? 'Lưu' : 'Lưu sửa đổi'}</button>` : ''}
@@ -54,10 +54,14 @@ export async function renderMeters(root, ctx) {
     root.querySelector('[data-p]').onchange = e => { if (e.target.value) { period = e.target.value; draw(); } };
     root.querySelector('[data-d]').onchange = e => { readDate = e.target.value || todayVN(); };
     root.querySelector('[data-inv]')?.addEventListener('click', () => go('invoices:' + period));
+    // Phòng chưa có chỉ số đầu: nhập số cũ ngay tại đây (lưu luôn vào hợp đồng).
+    root.querySelectorAll('.mold').forEach(o => o.addEventListener('input', () => {
+      const n = o.closest('.meter-row').querySelector('.mnew'); n.dataset.prev = o.value; n.dispatchEvent(new Event('input'));
+    }));
     const inputs = [...root.querySelectorAll('.mnew')];
     inputs.forEach((inp, i) => {
       inp.addEventListener('input', () => {
-        const use = inp.value === '' ? '' : Number(inp.value) - Number(inp.dataset.prev);
+        const use = inp.value === '' || inp.dataset.prev === '' ? '' : Number(inp.value) - Number(inp.dataset.prev);
         inp.closest('.meter-row').querySelector('[data-use]').textContent = use === '' ? '' : `${use} ${UNIT[inp.dataset.t]}`;
         inp.classList.toggle('bad', use !== '' && use < 0);
       });
@@ -70,7 +74,12 @@ export async function renderMeters(root, ctx) {
   async function save(card, d, factor) {
     const u = d.units.find(x => x.contract.id === card.dataset.unit);
     const warn = card.querySelector('[data-warn]'); warn.textContent = '';
-    const vals = {};
+    const vals = {}, olds = {};
+    for (const o of card.querySelectorAll('.mold')) {
+      if (o.value === '') { warn.textContent = `Chưa nhập số cũ ${METER_LABEL[o.dataset.t].toLowerCase()} (số chốt tháng trước).`; o.focus(); return; }
+      olds[o.dataset.t] = Number(o.value);
+    }
+    const prevOf = t => u.cur[t] ? u.cur[t].prev : (u.prevOf(t) ?? olds[t]);
     for (const inp of card.querySelectorAll('.mnew')) {
       if (inp.value === '') { warn.textContent = `Chưa nhập số mới ${METER_LABEL[inp.dataset.t].toLowerCase()}.`; inp.focus(); return; }
       vals[inp.dataset.t] = Number(inp.value);
@@ -78,7 +87,7 @@ export async function renderMeters(root, ctx) {
     // Kiểm tra riêng từng loại đồng hồ — BR-10.
     const occupied = u.members.some(m => !m.moveOut || m.moveOut > readDate) || !u.members.length;
     for (const t of u.types) {
-      const prev = u.cur[t] ? u.cur[t].prev : u.prevOf(t);
+      const prev = prevOf(t);
       const c = checkReading({ prev, curr: vals[t], history: u.history(t), factor, occupied });
       if (c.status === 'block') { warn.textContent = `${METER_LABEL[t]}: ${c.message}`; return; }
       if (c.status !== 'ok' && !await confirmBox(`Phòng ${u.room.code} · ${METER_LABEL[t]}`, `${c.message} (cũ ${prev} → mới ${vals[t]})`, 'Đúng, lưu')) return;
@@ -93,8 +102,13 @@ export async function renderMeters(root, ctx) {
     }
     const paidOrLocked = u.invoice && ((u.invoice.paid || 0) > 0 || d.lock);
     const oldInvoice = u.invoice;
+    if (Object.keys(olds).length) {
+      const ir = { ...(u.contract.initialReadings || {}), ...olds };
+      await updateRecord('contracts', u.contract.id, u.contract, { initialReadings: ir }, 'Nhập chỉ số đầu khi ghi số');
+      u.contract.initialReadings = ir;
+    }
     for (const t of u.types) {
-      const prev = u.cur[t] ? u.cur[t].prev : u.prevOf(t);
+      const prev = prevOf(t);
       const rec = { contractId: u.contract.id, roomId: u.room.id, groupId: u.room.groupId, period, readingDate: u.cur[t]?.readingDate || readDate,
         type: t, prev, curr: vals[t], usage: Math.max(0, vals[t] - prev), meterReplaced: false, editReason: u.cur[t] ? reason : null };
       if (!u.cur[t] || changed.includes(t)) await updateRecord('meterReadings', `${u.contract.id}_${period}_${t}`, u.cur[t] || null, rec, reason);

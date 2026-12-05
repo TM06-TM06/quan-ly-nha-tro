@@ -77,7 +77,7 @@ export async function renderReports(root, ctx) {
         ${expByRoom.length ? `<h3>Theo phòng (nhiều nhất trước)</h3><table class="tbl"><tbody>${expByRoom.map(([n, v]) => `<tr><td>Phòng ${esc(n)}</td><td class="num">${money(v)}</td></tr>`).join('')}</tbody></table>` : ''}</div>
       <div class="card"><h2>RPT-06 · Tiền cọc đang giữ</h2><table class="tbl"><tbody>
         ${deposits.map(c => `<tr><td>Phòng ${esc(rooms.find(r => r.id === c.roomId)?.code || '')}</td><td class="num">${money(c.depositAmount)}</td></tr>`).join('')}
-        <tr class="total"><td>Tổng (không tính vào doanh thu)</td><td class="num">${money(deposits.reduce((s, c) => s + c.depositAmount, 0))}</td></tr></tbody></table></div>
+        <tr class="total"><td>Tổng (không tính vào doanh thu)</td><td class="num">${money(deposits.reduce((s, c) => s + (c.depositAmount || 0), 0))}</td></tr></tbody></table></div>
       <p class="muted no-print">RPT-03 Danh sách nợ: xem mục Thu tiền.</p>
     </section>`;
     root.querySelector('[data-m]').onchange = e => { if (e.target.value) { month = e.target.value; draw(); } };

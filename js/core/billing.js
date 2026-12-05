@@ -93,6 +93,7 @@ export function computeInvoice(d) {
   const refDate = readings.electric?.readingDate || `${period}-01`;
   const persons = countPersons(members, refDate);
   const snap = { rent: contract.rent };
+  if (!(contract.rent > 0)) errors.push('Hợp đồng chưa có giá thuê (mở phòng → Sửa hợp đồng)');
 
   const rl = rentLine(contract, period);
   if (rl) lines.push(rl);

@@ -17,7 +17,7 @@ export async function loadGroupPeriod(groupId, period) {
     const types = isFirstPeriod(contract, period) ? [] : meterTypesOf(room);
     const prevOf = type => {
       const before = rds.filter(x => x.type === type && x.period < period).sort((a, b) => a.period.localeCompare(b.period));
-      return before.length ? before.at(-1).curr : (contract.initialReadings?.[type] ?? 0);
+      return before.length ? before.at(-1).curr : (contract.initialReadings?.[type] ?? null);
     };
     const history = type => rds.filter(x => x.type === type && x.period < period).sort((a, b) => a.period.localeCompare(b.period)).map(x => x.usage);
     const invoice = invoicesG.find(i => i.contractId === contract.id && i.period === period && !i.cancelled) || null;

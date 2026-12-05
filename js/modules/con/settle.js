@@ -13,6 +13,7 @@ const UNIT = { electric: 'kWh', tap: 'm³', well: 'm³' };
 /** Tính bảng tất toán (thuần) từ dữ liệu đã nạp. */
 export function computeSettlement({ contract, room, group, date, finals, readings, invoices, payments, priceRules, tariffs, members, deductions = 0 }) {
   const errors = [];
+  if (contract.depositAmount == null) errors.push('Hợp đồng chưa ghi tiền cọc (Sửa hợp đồng trước)');
   const prevOf = t => { const l = readings.filter(r => r.type === t && !r.cancelled).sort((a, b) => a.period.localeCompare(b.period)).at(-1); return l ? l.curr : (contract.initialReadings?.[t] ?? 0); };
   const rd = Object.fromEntries(meterTypesOf(room).map(t => [t, { prev: prevOf(t), curr: finals[t], usage: Math.max(0, (finals[t] ?? 0) - prevOf(t)), readingDate: date }]));
   for (const t of meterTypesOf(room)) if (finals[t] == null) errors.push(`Chưa nhập số cuối ${METER_LABEL[t].toLowerCase()}`); else if (finals[t] < rd[t].prev) errors.push(`${METER_LABEL[t]}: số cuối nhỏ hơn số cũ ${rd[t].prev}`);

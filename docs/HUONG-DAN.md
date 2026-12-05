@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.6.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.7.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -35,9 +35,11 @@ User được sửa nhóm nhà và phòng; chỉ Admin sửa giá, ngân hàng v
 3. Chọn người đại diện (mặc định người lớn tuổi nhất).
 4. Bước 3 nhập ngày vào, giá thuê, tiền cọc. Bước 4 nhập chỉ số điện, nước đầu. Bấm **Hoàn tất**.
 
-**Nhập sẵn từ file Excel:** Khách thuê → **Nhập từ file Excel** → chọn nhóm nhà → chọn file. Xem trước, đánh dấu ô khách đã đồng ý, bấm **Nhập**. Sau đó bấm từng phòng để tạo hợp đồng: người ở được điền sẵn.
+**Nhập sẵn từ file Excel (khách đang ở):** Khách thuê → **Nhập từ file Excel** → chọn nhóm nhà → để ngày "Bắt đầu tính tiền trong app" là ngày 1 tháng trước → chọn file. Xem trước, đánh dấu ô khách đã đồng ý, bấm **Nhập và xếp vào phòng**. App tạo hồ sơ, tạo hợp đồng cho phòng chưa có, xếp người và chọn đại diện (cột Vai trò, không có thì người lớn tuổi nhất). Giá thuê, cọc, chỉ số đầu lấy từ sheet Phong nếu có; ô trống thì mở phòng → **✏️ Sửa hợp đồng** để bổ sung. Người đã có hồ sơ (trùng số CCCD hoặc trùng tên + ngày sinh) không bị tạo lại.
 
-Người dọn vào sau: mở phòng → **Thêm người ở**. Người dọn đi: **Rời phòng** và chọn ngày.
+Thêm/xóa người trên mọi phòng (trống hay đang thuê): mở phòng → **＋ Thêm người** (quét CCCD / nhập mới) hoặc **＋ Chọn người đã có hồ sơ**. Phòng chưa có hợp đồng thì app tự tạo. Người dọn đi: **Xóa khỏi phòng** → "Đã dọn đi" và chọn ngày; thêm sai người: chọn "Thêm nhầm". Đổi đại diện: **Làm đại diện**.
+
+Ghi số tháng đầu cho phòng chưa có chỉ số đầu: ô **Cũ** hiện thành ô nhập, gõ số chốt tháng trước rồi số mới; app lưu luôn số cũ vào hợp đồng.
 
 ## Ghi số và lập hóa đơn mỗi tháng
 1. Đầu tháng vào **Ghi số**, chọn tháng và ngày ghi. Mỗi phòng nhập số mới điện, nước máy, nước giếng (số cũ tự điền). Bấm **Lưu** (hoặc Enter) để sang phòng tiếp.
