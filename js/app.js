@@ -18,6 +18,7 @@ import { renderGeneral } from './modules/cfg/general.js';
 import { renderRoom } from './modules/con/room.js';
 import { renderNewTenant } from './modules/con/newtenant.js';
 import { renderTenants } from './modules/ten/tenants.js';
+import { renderImport } from './modules/ten/import.js';
 import { can } from './core/perm.js';
 
 const root = $('#app');
@@ -33,7 +34,7 @@ const NAV = [
 ];
 const SCREENS = {
   home: renderHome, rooms: renderRooms, settings: renderSettings, users: renderUsers,
-  room: renderRoom, newtenant: renderNewTenant, tenants: renderTenants,
+  room: renderRoom, newtenant: renderNewTenant, tenants: renderTenants, import: renderImport,
   groups: renderGroups, roomtypes: renderRoomTypes, prices: renderPrices, tariffs: renderTariffs, bank: renderBank, general: renderGeneral,
 };
 
@@ -52,7 +53,7 @@ function shell(current) {
 }
 
 // Màn hình có tham số: 'room:<id>', 'newtenant:<roomId>'.
-const PARENT = { room: 'rooms', newtenant: 'rooms' };
+const PARENT = { room: 'rooms', newtenant: 'rooms', import: 'tenants' };
 export function go(target) {
   const [id, arg] = String(target).split(':');
   location.hash = target;

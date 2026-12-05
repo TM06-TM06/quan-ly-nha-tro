@@ -34,6 +34,14 @@ export async function renderNewTenant(root, ctx) {
   const room = () => rooms.find(r => r.id === st.roomId);
   const suggestRent = start => pickEffective(typePrices.filter(p => p.roomTypeId === room()?.roomTypeId), start.slice(0, 8) + '01')?.rent ?? null;
   if (st.roomId) st.step = 2;
+  // Người đã nhập từ Excel cho phòng này → điền sẵn bước 2.
+  try {
+    const pend = JSON.parse(localStorage.getItem('qlnt.importPending') || '{}')[st.roomId] || [];
+    for (const x of pend) { const t = tenants.find(y => y.id === x.id); if (t && !busyTenant.has(t.id)) st.people.push(t); }
+    st.repId = pend.find(x => x.rep && st.people.some(p => p.id === x.id))?.id || null;
+    const mi = pend.find(x => x.moveIn)?.moveIn;
+    if (mi) st.contract = { startDate: mi, depositDate: mi, rent: null, termMonths: 12, rentMode: settings?.rentMode || 'prepaid', _prefill: true };
+  } catch { /* bỏ qua */ }
 
   const STEPS = ['Chọn phòng', 'Người ở', 'Hợp đồng & cọc', 'Chỉ số đầu'];
   const draw = () => {
@@ -118,6 +126,7 @@ export async function renderNewTenant(root, ctx) {
   ];
   function step3(body) {
     const init = st.contract || { startDate: today, depositDate: today, rent: suggestRent(today), termMonths: 12, rentMode: settings?.rentMode || 'prepaid' };
+    if (init._prefill && init.rent == null) init.rent = suggestRent(init.startDate);
     body.innerHTML = `<form class="card" novalidate>${formHtml(C_FIELDS, init)}<p class="muted" data-first></p></form>`;
     const f = body.querySelector('form'); bindMoney(f);
     const showFirst = () => {
@@ -181,6 +190,7 @@ export async function renderNewTenant(root, ctx) {
       await addRecord('contractMembers', { contractId, tenantId: p.id, role: i === 0 ? 'rep' : 'member', memberNo: i, moveIn: c.startDate, moveOut: null });
     }
     await updateRecord('rooms', r.id, fresh, { status: 'occupied', currentContractId: contractId });
+    try { const pend = JSON.parse(localStorage.getItem('qlnt.importPending') || '{}'); delete pend[r.id]; localStorage.setItem('qlnt.importPending', JSON.stringify(pend)); } catch { /* bỏ qua */ }
     toast('Đã nhận khách mới.');
     go('room:' + r.id);
   }

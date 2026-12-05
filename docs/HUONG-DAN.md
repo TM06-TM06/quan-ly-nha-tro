@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.2.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.3.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -34,6 +34,8 @@ User được sửa nhóm nhà và phòng; chỉ Admin sửa giá, ngân hàng v
 2. Bước 1 chọn phòng. Bước 2 bấm **Quét CCCD** cho từng người: đưa mã QR góc trên mặt trước CCCD vào khung. Trên máy tính, bấm **Chọn ảnh có mã QR**. App điền sẵn, bạn **kiểm tra lại** rồi bấm Lưu. Trẻ em dùng giấy khai sinh: bấm **Thêm người (nhập tay)**, chọn loại giấy tờ "Giấy khai sinh".
 3. Chọn người đại diện (mặc định người lớn tuổi nhất).
 4. Bước 3 nhập ngày vào, giá thuê, tiền cọc. Bước 4 nhập chỉ số điện, nước đầu. Bấm **Hoàn tất**.
+
+**Nhập sẵn từ file Excel:** Khách thuê → **Nhập từ file Excel** → chọn nhóm nhà → chọn file. Xem trước, đánh dấu ô khách đã đồng ý, bấm **Nhập**. Sau đó bấm từng phòng để tạo hợp đồng: người ở được điền sẵn.
 
 Người dọn vào sau: mở phòng → **Thêm người ở**. Người dọn đi: **Rời phòng** và chọn ngày.
 

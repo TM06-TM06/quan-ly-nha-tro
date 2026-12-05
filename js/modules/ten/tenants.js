@@ -25,7 +25,8 @@ export async function renderTenants(root, ctx) {
       <button class="btn primary" data-new>＋ Khách mới vào phòng</button></div>
     <p class="muted" data-count></p>
     <div class="list" data-list></div>
-    <button class="btn secondary" data-add>＋ Thêm hồ sơ người (chưa xếp phòng)</button>
+    <div class="row"><button class="btn secondary" data-add>＋ Thêm hồ sơ người (chưa xếp phòng)</button>
+      <button class="btn secondary" data-import>📥 Nhập từ file Excel</button></div>
   </section>`;
   const list = root.querySelector('[data-list]');
   const fill = q => {
@@ -45,5 +46,6 @@ export async function renderTenants(root, ctx) {
     if (await openTenantForm(tenants.find(t => t.id === b.dataset.id))) { toast('Đã lưu.'); renderTenants(root, ctx); }
   };
   root.querySelector('[data-new]').onclick = () => go('newtenant');
+  root.querySelector('[data-import]').onclick = () => go('import');
   root.querySelector('[data-add]').onclick = async () => { if (await openTenantForm(null)) { toast('Đã lưu hồ sơ.'); renderTenants(root, ctx); } };
 }
