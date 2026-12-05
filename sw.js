@@ -1,16 +1,17 @@
 // Service worker: lưu đệm để mở app khi mất mạng, báo bản mới — FR-SYS-08, NFR-05, NFR-13.
 // Mỗi lần giao bản mới: tăng VERSION (trùng APP_VERSION trong js/config.js).
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const CACHE = 'qlnt-' + VERSION;
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './icons/icon-192.png', './icons/icon-512.png',
   './js/app.js', './js/config.js',
   './js/core/firebase.js', './js/core/auth.js', './js/core/format.js', './js/core/audit.js', './js/core/ui.js', './js/core/perm.js',
-  './js/core/data.js', './js/core/form.js', './js/core/labels.js', './js/core/image.js',
+  './js/core/data.js', './js/core/cccd.js', './js/core/qrscan.js', './js/vendor/jsQR.js', './js/core/form.js', './js/core/labels.js', './js/core/image.js',
   './js/modules/auth/login.js', './js/modules/auth/users.js', './js/modules/sys/home.js', './js/modules/cfg/settings.js',
   './js/modules/cfg/groups.js', './js/modules/cfg/rooms.js', './js/modules/cfg/roomtypes.js', './js/modules/cfg/prices.js',
-  './js/modules/cfg/tariffs.js', './js/modules/cfg/bank.js', './js/modules/cfg/general.js',
+  './js/modules/cfg/tariffs.js', './js/modules/con/room.js', './js/modules/con/newtenant.js',
+  './js/modules/ten/tenants.js', './js/modules/ten/tenantform.js', './js/modules/cfg/bank.js', './js/modules/cfg/general.js',
   './js/calc/round.js', './js/calc/meter.js', './js/calc/electric.js', './js/calc/water.js', './js/calc/rent.js',
   './js/calc/debt.js', './js/calc/invoice.js', './js/calc/settlement.js', './js/calc/evn.js',
 ];

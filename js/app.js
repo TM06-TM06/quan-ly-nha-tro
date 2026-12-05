@@ -15,6 +15,10 @@ import { renderPrices } from './modules/cfg/prices.js';
 import { renderTariffs } from './modules/cfg/tariffs.js';
 import { renderBank } from './modules/cfg/bank.js';
 import { renderGeneral } from './modules/cfg/general.js';
+import { renderRoom } from './modules/con/room.js';
+import { renderNewTenant } from './modules/con/newtenant.js';
+import { renderTenants } from './modules/ten/tenants.js';
+import { can } from './core/perm.js';
 
 const root = $('#app');
 let profile = null;
@@ -24,10 +28,12 @@ let appName = APP_NAME_DEFAULT;
 const NAV = [
   { id: 'home', icon: '🏠', label: 'Trang chủ' },
   { id: 'rooms', icon: '🚪', label: 'Phòng' },
+  { id: 'tenants', icon: '👥', label: 'Khách thuê', perm: 'tenants.view' },
   { id: 'settings', icon: '⚙️', label: 'Cài đặt' },
 ];
 const SCREENS = {
   home: renderHome, rooms: renderRooms, settings: renderSettings, users: renderUsers,
+  room: renderRoom, newtenant: renderNewTenant, tenants: renderTenants,
   groups: renderGroups, roomtypes: renderRoomTypes, prices: renderPrices, tariffs: renderTariffs, bank: renderBank, general: renderGeneral,
 };
 
@@ -36,7 +42,7 @@ function shell(current) {
     <div class="layout">
       <nav class="nav" aria-label="Menu chính">
         <div class="brand">🏘️ ${esc(appName)}</div>
-        ${NAV.map(n => `<button class="nav-item ${n.id === current ? 'active' : ''}" data-go="${n.id}">
+        ${NAV.filter(n => !n.perm || can(profile, n.perm)).map(n => `<button class="nav-item ${n.id === current ? 'active' : ''}" data-go="${n.id}">
           <span class="ico" aria-hidden="true">${n.icon}</span><span>${n.label}</span></button>`).join('')}
       </nav>
       <div class="content"><div id="sync" class="sync" aria-live="polite"></div><div id="screen"></div></div>
@@ -45,11 +51,15 @@ function shell(current) {
   updateSync();
 }
 
-export function go(id) {
-  location.hash = id;
-  shell(SCREENS[id] ? (NAV.some(n => n.id === id) ? id : 'settings') : 'home');
+// Màn hình có tham số: 'room:<id>', 'newtenant:<roomId>'.
+const PARENT = { room: 'rooms', newtenant: 'rooms' };
+export function go(target) {
+  const [id, arg] = String(target).split(':');
+  location.hash = target;
+  const navId = NAV.some(n => n.id === id) ? id : PARENT[id] || (SCREENS[id] ? 'settings' : 'home');
+  shell(navId);
   const render = SCREENS[id] || renderHome;
-  Promise.resolve(render($('#screen'), { profile, go, toast })).catch(err => {
+  Promise.resolve(render($('#screen'), { profile, go, toast, arg })).catch(err => {
     console.error(err);
     toast('Không mở được màn hình: ' + (err.code === 'permission-denied' ? 'không có quyền' : err.message), 'err', 6000);
   });

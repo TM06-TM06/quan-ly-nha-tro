@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.1.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.2.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -28,6 +28,14 @@ Vào **Cài đặt** → **Đổi PIN** (nhập PIN cũ, PIN mới 2 lần) ho�
 
 **Đổi giá sau này:** không sửa giá cũ, mà thêm giá mới với ngày bắt đầu áp dụng. Hóa đơn các tháng trước giữ nguyên.
 User được sửa nhóm nhà và phòng; chỉ Admin sửa giá, ngân hàng và thông tin chung.
+
+## Nhận khách mới
+1. **Khách thuê → Khách mới vào phòng** (hoặc chạm phòng trống → **Khách mới**).
+2. Bước 1 chọn phòng. Bước 2 bấm **Quét CCCD** cho từng người: đưa mã QR góc trên mặt trước CCCD vào khung. Trên máy tính, bấm **Chọn ảnh có mã QR**. App điền sẵn, bạn **kiểm tra lại** rồi bấm Lưu. Trẻ em dùng giấy khai sinh: bấm **Thêm người (nhập tay)**, chọn loại giấy tờ "Giấy khai sinh".
+3. Chọn người đại diện (mặc định người lớn tuổi nhất).
+4. Bước 3 nhập ngày vào, giá thuê, tiền cọc. Bước 4 nhập chỉ số điện, nước đầu. Bấm **Hoàn tất**.
+
+Người dọn vào sau: mở phòng → **Thêm người ở**. Người dọn đi: **Rời phòng** và chọn ngày.
 
 ## Bản mới
 Khi thấy thanh vàng **"Có bản cập nhật — chạm để tải lại"**, chạm vào để dùng bản mới.

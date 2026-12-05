@@ -46,39 +46,14 @@ export async function renderRooms(root, ctx) {
         <button class="btn secondary" data-bulk>＋ Thêm nhanh nhiều phòng</button></div>` : ''}
     </section>`;
     root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gid = b.dataset.g; localStorage.setItem(FILTER_KEY, gid); draw(); });
-    root.querySelectorAll('[data-room]').forEach(b => b.onclick = () => openRoom(rooms.find(r => r.id === b.dataset.room)));
+    root.querySelectorAll('[data-room]').forEach(b => b.onclick = () => go('room:' + b.dataset.room));
     root.querySelector('[data-add]')?.addEventListener('click', () => openRoom(null));
     root.querySelector('[data-bulk]')?.addEventListener('click', bulkAdd);
   };
 
   const typeOpts = types.filter(t => t.active !== false).map(t => [t.id, t.name]);
-  const fields = (isNew) => [
-    { key: 'groupId', label: 'Nhóm nhà', type: 'select', required: true, options: activeGroups.map(g => [g.id, g.name]) },
-    { key: 'code', label: 'Mã phòng (vd P1, MT)', required: true },
-    { key: 'roomTypeId', label: 'Loại phòng', type: 'select', required: true, options: typeOpts,
-      hint: typeOpts.length ? 'Giá thuê lấy theo loại phòng.' : 'Chưa có loại phòng: Admin tạo ở Cài đặt → Loại phòng & giá thuê.' },
-    { key: 'area', label: 'Diện tích (m²)', type: 'number', min: 0 },
-    { key: 'waterSources', label: 'Nguồn nước', type: 'multi', options: opts(WATER_SOURCES) },
-    { key: 'hasInternet', label: 'Có internet', type: 'check' },
-    { key: 'status', label: 'Trạng thái', type: 'select', required: true, options: opts(ROOM_STATUS),
-      hint: isNew ? '' : 'Trạng thái sẽ tự đổi khi lập hợp đồng/tất toán (bước 4, 6).' },
-    { key: 'note', label: 'Ghi chú', type: 'textarea' },
-  ];
-  const checkCode = (v, id) => {
-    v.code = v.code.toUpperCase();
-    if (rooms.some(r => r.id !== id && r.groupId === v.groupId && r.code.toUpperCase() === v.code)) throw new Error(`Phòng ${v.code} đã có trong nhóm này.`);
-  };
-
   function openRoom(r) {
-    if (!edit) { if (r) toast(`${r.code}: ${ROOM_STATUS[r.status]}`, 'info'); return; }
-    const isNew = !r;
-    const init = r || { groupId: gid || activeGroups[0]?.id, status: 'vacant', waterSources: ['tap'], hasInternet: false };
-    formModal(isNew ? 'Thêm phòng' : `Sửa phòng ${r.code}`, fields(isNew), init, async v => {
-      checkCode(v, r?.id);
-      if (isNew) await addRecord('rooms', { ...v, currentContractId: null });
-      else await updateRecord('rooms', r.id, r, v);
-      toast('Đã lưu phòng.'); renderRooms(root, ctx);
-    });
+    openRoomForm(r, { groups: activeGroups, types, rooms, defaultGroupId: gid, onSaved: () => renderRooms(root, ctx) });
   }
 
   function bulkAdd() {
@@ -115,4 +90,32 @@ export function expandCodes(s) {
     } else out.push(part);
   }
   return [...new Set(out)];
+}
+
+/** Hộp thêm/sửa phòng — FR-CFG-03. Dùng ở màn hình Phòng và Chi tiết phòng. */
+export function openRoomForm(r, { groups, types, rooms, defaultGroupId = '', onSaved }) {
+  const activeGroups = groups.filter(g => g.active !== false);
+  const typeOpts = types.filter(t => t.active !== false).map(t => [t.id, t.name]);
+  const isNew = !r;
+  const fields = [
+    { key: 'groupId', label: 'Nhóm nhà', type: 'select', required: true, options: activeGroups.map(g => [g.id, g.name]) },
+    { key: 'code', label: 'Mã phòng (vd P1, MT)', required: true },
+    { key: 'roomTypeId', label: 'Loại phòng', type: 'select', required: true, options: typeOpts,
+      hint: typeOpts.length ? 'Giá thuê lấy theo loại phòng.' : 'Chưa có loại phòng: Admin tạo ở Cài đặt → Loại phòng & giá thuê.' },
+    { key: 'area', label: 'Diện tích (m²)', type: 'number', min: 0 },
+    { key: 'waterSources', label: 'Nguồn nước', type: 'multi', options: opts(WATER_SOURCES) },
+    { key: 'hasInternet', label: 'Có internet', type: 'check' },
+    { key: 'status', label: 'Trạng thái', type: 'select', required: true, options: opts(ROOM_STATUS),
+      hint: isNew ? '' : 'Trạng thái tự đổi khi nhận khách mới và khi tất toán.' },
+    { key: 'note', label: 'Ghi chú', type: 'textarea' },
+  ];
+  const init = r || { groupId: defaultGroupId || activeGroups[0]?.id, status: 'vacant', waterSources: ['tap'], hasInternet: false };
+  formModal(isNew ? 'Thêm phòng' : `Sửa phòng ${r.code}`, fields, init, async v => {
+    v.code = v.code.toUpperCase();
+    if (rooms.some(x => x.id !== r?.id && x.groupId === v.groupId && x.code.toUpperCase() === v.code)) throw new Error(`Phòng ${v.code} đã có trong nhóm này.`);
+    if (r?.currentContractId && ['vacant', 'reserved'].includes(v.status)) throw new Error('Phòng đang có hợp đồng, chưa đổi sang Trống/Đã cọc được. Tất toán hợp đồng trước.');
+    if (isNew) await addRecord('rooms', { ...v, currentContractId: null });
+    else await updateRecord('rooms', r.id, r, v);
+    toast('Đã lưu phòng.'); onSaved?.();
+  });
 }

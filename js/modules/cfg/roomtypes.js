@@ -46,7 +46,7 @@ export async function renderRoomTypes(root, ctx) {
   ];
   const pFields = [
     { key: 'rent', label: 'Giá thuê mỗi tháng (đồng)', type: 'money', required: true },
-    { key: 'effectiveFrom', label: 'Áp dụng từ ngày', type: 'date', required: true, hint: 'Tiền nhà của một tháng lấy giá có hiệu lực vào ngày 1 của tháng đó.' },
+    { key: 'effectiveFrom', label: 'Áp dụng từ ngày', type: 'date', required: true, today: true, hint: 'Tiền nhà của một tháng lấy giá có hiệu lực vào ngày 1 của tháng đó.' },
   ];
 
   root.querySelector('[data-back]').onclick = () => go('settings');

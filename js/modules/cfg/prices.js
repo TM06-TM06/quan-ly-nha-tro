@@ -46,7 +46,7 @@ export async function renderPrices(root, ctx) {
       { key: 'method', label: 'Cách tính', type: 'select', required: true, options: methods.map(m => [m, PRICE_METHODS[m]]),
         hint: item === 'tap' || item === 'well' ? 'Phòng không có đồng hồ nước thì tính theo người.' : '' },
       { key: 'unitPrice', label: 'Đơn giá (đồng)', type: 'money', required: true },
-      { key: 'effectiveFrom', label: 'Áp dụng từ ngày', type: 'date', required: true, hint: 'Điện, nước lấy giá có hiệu lực vào ngày ghi số mới.' },
+      { key: 'effectiveFrom', label: 'Áp dụng từ ngày', type: 'date', required: true, today: true, hint: 'Điện, nước lấy giá có hiệu lực vào ngày ghi số mới.' },
     ], { method: prev?.method || methods[0], groupId: prev?.groupId || '' }, async v => {
       const groupId = v.groupId || null;
       if (live.some(r => r.item === item && (r.groupId ?? null) === groupId && r.effectiveFrom === v.effectiveFrom)) throw new Error('Đã có đơn giá cho đúng ngày và nhóm này.');

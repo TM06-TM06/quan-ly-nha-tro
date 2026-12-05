@@ -2,7 +2,7 @@
 import { esc, todayVN } from './format.js';
 
 /**
- * Trường: { key, label, type, options?, required?, hint?, min?, max?, step? }
+ * Trường: { key, label, type, options?, required?, hint?, min?, max?, step?, today? (ngày mặc định = hôm nay) }
  * type: text | number | money | date | select | check | multi | textarea | tel
  * options (select/multi): [[value, label], ...]
  */
@@ -34,7 +34,7 @@ function fieldHtml(f, v) {
     case 'number':
       return `<label class="field">${label}<input id="${id}" type="number" inputmode="decimal" step="${f.step ?? 'any'}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} value="${esc(v ?? '')}" ${req}>${hint}</label>`;
     case 'date':
-      return `<label class="field">${label}<input id="${id}" type="date" value="${esc(v ?? (f.required ? todayVN() : ''))}" ${req}>${hint}</label>`;
+      return `<label class="field">${label}<input id="${id}" type="date" value="${esc(v ?? (f.today ? todayVN() : ''))}" ${req}>${hint}</label>`;
     default:
       return `<label class="field">${label}<input id="${id}" type="${f.type === 'tel' ? 'tel' : 'text'}" value="${esc(v ?? '')}" ${req}>${hint}</label>`;
   }
