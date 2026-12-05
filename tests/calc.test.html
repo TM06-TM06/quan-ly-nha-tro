@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm thử công thức — Quản Lý Nhà Trọ</title>
+<style>
+  body { font-family: Roboto, Arial, sans-serif; font-size: 18px; margin: 0; padding: 16px; background: #f5f7f8; color: #1d2b2f; }
+  h1 { color: #1B7380; font-size: 24px; margin: 0 0 8px; }
+  #summary { font-size: 22px; font-weight: bold; padding: 14px 16px; border-radius: 10px; margin: 12px 0 16px; }
+  .ok { background: #e3f4e8; color: #1e6b3a; } .bad { background: #fde3e3; color: #a12020; } .wait { background: #fff4d6; color: #7a5a00; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e5eaec; vertical-align: top; }
+  th { background: #e4eef0; font-size: 16px; }
+  td.res { font-weight: bold; white-space: nowrap; }
+  code { font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+  h2 { font-size: 20px; margin-top: 28px; }
+  li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<h1>Kiểm thử công thức (sheet 14 · đặc tả v1.4)</h1>
+<div>Trang này chạy mọi công thức trong <code>js/calc</code> với các ca kiểm thử và báo Đạt / Không đạt.</div>
+<div id="summary" class="wait">Đang chạy…</div>
+<table>
+  <thead><tr><th>Mã</th><th>Tên</th><th>Quy tắc</th><th>Kết quả</th><th>Mong đợi / Thực tế</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<h2>Kiểm tra tay khi nghiệm thu (không phải công thức)</h2>
+<ul id="manual"></ul>
+
+<script>
+  // Mở trực tiếp file (file://) thì trình duyệt chặn nạp module JS → hướng dẫn mở qua đường link GitHub Pages.
+  setTimeout(() => {
+    const s = document.getElementById('summary');
+    if (s.textContent === 'Đang chạy…') {
+      s.className = 'bad';
+      s.textContent = location.protocol === 'file:'
+        ? 'Trình duyệt chặn khi mở file trực tiếp. Hãy mở trang này qua đường link app (…/tests/calc.test.html) sau khi đưa lên GitHub Pages.'
+        : 'Không nạp được js/calc. Kiểm tra lại các file trong thư mục js/calc.';
+    }
+  }, 2000);
+</script>
+<script type="module">
+  import { runAll, MANUAL } from './calc.cases.js';
+  const fmt = v => JSON.stringify(v);
+  const results = runAll();
+  const passed = results.filter(r => r.pass).length;
+  const s = document.getElementById('summary');
+  s.className = passed === results.length ? 'ok' : 'bad';
+  s.textContent = passed === results.length
+    ? `✔ Đạt ${passed}/${results.length} ca kiểm thử`
+    : `✘ ${results.length - passed} ca KHÔNG ĐẠT · Đạt ${passed}/${results.length}`;
+  const tbody = document.getElementById('rows');
+  for (const r of results) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${r.id}</b></td><td>${r.name}</td><td>${r.rule}</td>
+      <td class="res ${r.pass ? 'ok' : 'bad'}">${r.pass ? '✔ Đạt' : '✘ Không đạt'}</td>
+      <td><code>Mong đợi: ${fmt(r.expected)}${r.pass ? '' : '\nThực tế: ' + fmt(r.actual)}</code></td>`;
+    tbody.appendChild(tr);
+  }
+  const ul = document.getElementById('manual');
+  for (const [id, text] of MANUAL) {
+    const li = document.createElement('li');
+    li.innerHTML = `<b>${id}</b> — ${text}`;
+    ul.appendChild(li);
+  }
+  window.__TEST_RESULT__ = { passed, total: results.length };
+</script>
+</body>
+</html>
