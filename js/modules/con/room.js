@@ -51,12 +51,16 @@ export async function renderRoom(root, ctx) {
         <button class="btn primary" data-addp>＋ Thêm người ở</button></div>` : ''}`
     : `<div class="card"><p>Phòng chưa có hợp đồng.</p>
       ${can(profile, 'contracts.edit') && ['vacant', 'reserved'].includes(room.status) ? '<button class="btn primary big" data-new>＋ Khách mới</button>' : ''}</div>`}
-    ${can(profile, 'groups.edit') ? '<button class="btn secondary" data-editroom>Sửa thông tin phòng</button>' : ''}
+    <div class="row">${contract && can(profile, 'meters.edit') ? '<button class="btn secondary" data-gom>📝 Ghi số</button>' : ''}
+      ${contract ? '<button class="btn secondary" data-goi>🧾 Hóa đơn</button>' : ''}
+      ${can(profile, 'groups.edit') ? '<button class="btn secondary" data-editroom>Sửa thông tin phòng</button>' : ''}</div>
   </section>`;
 
   const reload = () => renderRoom(root, ctx);
   root.querySelector('[data-back]').onclick = () => go('rooms');
   root.querySelector('[data-new]')?.addEventListener('click', () => go('newtenant:' + room.id));
+  root.querySelector('[data-gom]')?.addEventListener('click', () => { localStorage.setItem('qlnt.billGroup', room.groupId); go('meters'); });
+  root.querySelector('[data-goi]')?.addEventListener('click', () => { localStorage.setItem('qlnt.billGroup', room.groupId); go('invoices'); });
   root.querySelector('[data-editroom]')?.addEventListener('click', () => openRoomForm(room, { groups, types, rooms, onSaved: reload }));
   root.querySelectorAll('[data-edit]').forEach(b => b.onclick = async () => {
     const t = tenantOf(b.dataset.edit);

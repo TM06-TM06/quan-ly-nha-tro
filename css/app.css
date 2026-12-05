@@ -145,3 +145,29 @@ img.idphoto { width: 100%; max-height: 180px; object-fit: contain; border: 1px s
 .scan-box video { width: 100%; display: block; max-height: 60vh; object-fit: cover; }
 .scan-frame { position: absolute; inset: 15%; border: 3px solid #f0b429; border-radius: 12px; pointer-events: none; }
 details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--brand); font-weight: 600; }
+
+/* Bước 5 — ghi số, hóa đơn (SCR-05, 06, 07) */
+@media (max-width: 599px) { .nav-more { display: none; } }
+.meter-list { display: grid; gap: .8em; }
+@media (min-width: 1025px) { .meter-list { grid-template-columns: 1fr 1fr; } }
+.meter-card .code { font-size: 1.3em; }
+.meter-card.done { border-left: 6px solid var(--ok); }
+.meter-row { display: grid; grid-template-columns: 7.5em 5.5em 1fr 5em; gap: .5em; align-items: center; margin: .4em 0; }
+.meter-row .old { color: var(--muted); }
+.meter-row .use { font-weight: 700; color: var(--brand-dark); }
+input.mnew { font-size: 1.35em; font-weight: 700; text-align: right; }
+input.mnew.bad { border-color: var(--err); background: #fde3e3; }
+@media (max-width: 420px) { .meter-row { grid-template-columns: 1fr 1fr; } }
+.warn-line { color: var(--err); font-weight: 600; min-height: 0; }
+.warn-line:empty { display: none; }
+.invoice { background: #fff; border-radius: var(--radius); padding: 1em; margin: .8em 0; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.inv-head { background: var(--brand); color: #fff; margin: -1em -1em 1em; padding: .8em 1em; border-radius: var(--radius) var(--radius) 0 0; }
+.invoice tr.total td { font-weight: 800; font-size: 1.15em; color: var(--brand-dark); background: #eef6f7; }
+.invoice tr.debt td { color: var(--err); }
+.inv-foot { display: flex; gap: 1em; align-items: flex-start; flex-wrap: wrap; margin-top: .8em; }
+@media print {
+  .nav, .no-print, .btn.link, .tag, .toast, .update-bar, .sync { display: none !important; }
+  .content { margin: 0 !important; padding: 0 !important; }
+  .invoice { box-shadow: none; }
+  body { background: #fff; }
+}

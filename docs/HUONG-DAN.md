@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.3.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.4.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -38,6 +38,14 @@ User được sửa nhóm nhà và phòng; chỉ Admin sửa giá, ngân hàng v
 **Nhập sẵn từ file Excel:** Khách thuê → **Nhập từ file Excel** → chọn nhóm nhà → chọn file. Xem trước, đánh dấu ô khách đã đồng ý, bấm **Nhập**. Sau đó bấm từng phòng để tạo hợp đồng: người ở được điền sẵn.
 
 Người dọn vào sau: mở phòng → **Thêm người ở**. Người dọn đi: **Rời phòng** và chọn ngày.
+
+## Ghi số và lập hóa đơn mỗi tháng
+1. Đầu tháng vào **Ghi số**, chọn tháng và ngày ghi. Mỗi phòng nhập số mới điện, nước máy, nước giếng (số cũ tự điền). Bấm **Lưu** (hoặc Enter) để sang phòng tiếp.
+2. Ghi đủ thì bấm **Sang lập hóa đơn** → **Lập hóa đơn**. Phòng chưa ghi đủ số sẽ không được lập và được liệt kê ra.
+3. Mở từng hóa đơn → **Gửi (Zalo…)** để gửi ảnh hóa đơn, hoặc **Lưu ảnh**, **PDF / In**.
+4. Ghi sai số: sửa trong Ghi số, nhập lý do. Hóa đơn chưa thu tiền được tính lại; đã thu thì phần chênh lệch sang hóa đơn tháng sau.
+
+Tháng khách mới vào: hóa đơn chỉ có tiền nhà từ ngày vào đến hết tháng; điện nước tính từ tháng sau.
 
 ## Bản mới
 Khi thấy thanh vàng **"Có bản cập nhật — chạm để tải lại"**, chạm vào để dùng bản mới.

@@ -65,3 +65,10 @@ export function errText(e) {
   if (e?.code === 'unavailable') return 'Mất mạng. Dữ liệu sẽ tự gửi khi có mạng.';
   return e?.message || String(e);
 }
+
+/** Đọc các bản ghi có field == value (vd hóa đơn của 1 hợp đồng). */
+export async function listWhere(col, field, value) {
+  const { db, fb } = await getFirebase();
+  const snap = await fb.getDocs(fb.query(fb.collection(db, col), fb.where(field, '==', value)));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}

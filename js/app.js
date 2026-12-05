@@ -19,6 +19,9 @@ import { renderRoom } from './modules/con/room.js';
 import { renderNewTenant } from './modules/con/newtenant.js';
 import { renderTenants } from './modules/ten/tenants.js';
 import { renderImport } from './modules/ten/import.js';
+import { renderMeters } from './modules/inv/meters.js';
+import { renderInvoices } from './modules/inv/invoices.js';
+import { renderInvoice } from './modules/inv/invoice.js';
 import { can } from './core/perm.js';
 
 const root = $('#app');
@@ -29,12 +32,15 @@ let appName = APP_NAME_DEFAULT;
 const NAV = [
   { id: 'home', icon: '🏠', label: 'Trang chủ' },
   { id: 'rooms', icon: '🚪', label: 'Phòng' },
-  { id: 'tenants', icon: '👥', label: 'Khách thuê', perm: 'tenants.view' },
+  { id: 'meters', icon: '📝', label: 'Ghi số', perm: 'meters.edit' },
+  { id: 'invoices', icon: '🧾', label: 'Hóa đơn' },
+  { id: 'tenants', icon: '👥', label: 'Khách thuê', perm: 'tenants.view', more: true },
   { id: 'settings', icon: '⚙️', label: 'Cài đặt' },
 ];
 const SCREENS = {
   home: renderHome, rooms: renderRooms, settings: renderSettings, users: renderUsers,
   room: renderRoom, newtenant: renderNewTenant, tenants: renderTenants, import: renderImport,
+  meters: renderMeters, invoices: renderInvoices, invoice: renderInvoice,
   groups: renderGroups, roomtypes: renderRoomTypes, prices: renderPrices, tariffs: renderTariffs, bank: renderBank, general: renderGeneral,
 };
 
@@ -43,7 +49,7 @@ function shell(current) {
     <div class="layout">
       <nav class="nav" aria-label="Menu chính">
         <div class="brand">🏘️ ${esc(appName)}</div>
-        ${NAV.filter(n => !n.perm || can(profile, n.perm)).map(n => `<button class="nav-item ${n.id === current ? 'active' : ''}" data-go="${n.id}">
+        ${NAV.filter(n => !n.perm || can(profile, n.perm)).map(n => `<button class="nav-item ${n.id === current ? 'active' : ''} ${n.more ? 'nav-more' : ''}" data-go="${n.id}">
           <span class="ico" aria-hidden="true">${n.icon}</span><span>${n.label}</span></button>`).join('')}
       </nav>
       <div class="content"><div id="sync" class="sync" aria-live="polite"></div><div id="screen"></div></div>
@@ -53,7 +59,7 @@ function shell(current) {
 }
 
 // Màn hình có tham số: 'room:<id>', 'newtenant:<roomId>'.
-const PARENT = { room: 'rooms', newtenant: 'rooms', import: 'tenants' };
+const PARENT = { room: 'rooms', newtenant: 'rooms', import: 'tenants', invoice: 'invoices' };
 export function go(target) {
   const [id, arg] = String(target).split(':');
   location.hash = target;

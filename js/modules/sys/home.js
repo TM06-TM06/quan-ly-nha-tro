@@ -3,8 +3,8 @@ import { esc } from '../../core/format.js';
 import { can } from '../../core/perm.js';
 
 const TILES = [
-  { icon: '📝', label: 'Ghi số', step: 5, perm: 'meters.edit' },
-  { icon: '🧾', label: 'Hóa đơn', step: 5, perm: 'invoices.view' },
+  { icon: '📝', label: 'Ghi số', go: 'meters', perm: 'meters.edit' },
+  { icon: '🧾', label: 'Hóa đơn', go: 'invoices', perm: 'invoices.view' },
   { icon: '💰', label: 'Thu tiền', step: 6, perm: 'payments.edit' },
   { icon: '👥', label: 'Khách thuê', go: 'tenants', perm: 'tenants.view' },
   { icon: '🚪', label: 'Phòng', go: 'rooms', perm: 'invoices.view' },

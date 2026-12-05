@@ -9,6 +9,7 @@ import { closingBalance, carryForwardLine } from '../js/calc/debt.js';
 import { buildInvoice, billingReadiness } from '../js/calc/invoice.js';
 import { settlementRefund, needsApproval } from '../js/calc/settlement.js';
 import { reconcileEvn } from '../js/calc/evn.js';
+import { computeInvoice } from '../js/core/billing.js';
 
 // Biểu giá mặc định QĐ 2892/QĐ-BCT (sheet 07 mục A) — chỉ dùng làm dữ liệu kiểm thử.
 const TIERS = [
@@ -131,6 +132,23 @@ export const CASES = [
                   actual: [needsApproval({ role: 'user', refund: 4040000, deposit: 3000000 }),
                            needsApproval({ role: 'admin', refund: 4040000, deposit: 3000000 }),
                            needsApproval({ role: 'user', refund: 3000000, deposit: 3000000 })] }) },
+  { id: 'BS-03', name: 'Bổ sung: lập hóa đơn đầy đủ từ chỉ số + đơn giá (sheet 11 mục B)', rule: 'FR-INV-01, 02, BR-09, BR-13',
+    run: () => {
+      const rd = (p, c) => ({ prev: p, curr: c, usage: c - p, readingDate: '2026-12-05' });
+      const pr = (item, unitPrice, method = 'per_unit') => ({ item, unitPrice, method, effectiveFrom: '2026-01-01', groupId: null });
+      const r = computeInvoice({ contract: { startDate: '2026-11-10', rent: 2500000, rentMode: 'prepaid' },
+        room: { groupId: 'g', waterSources: ['tap', 'well'] }, group: { electricMethod: 'fixed' }, period: '2026-12',
+        readings: { electric: rd(1520, 1655), tap: rd(210, 215), well: rd(40, 46) }, members: [{ moveIn: '2026-11-10' }],
+        priceRules: [pr('electric_fixed', 3800), pr('tap', 18000), pr('well', 8000), pr('trash', 30000, 'per_room')],
+        priorInvoices: [{ charges: 3250000 }], payments: [{ amount: 2800000 }], settings: { roundingUnit: 1000 } });
+      return { expected: { total: 3631000, lines: 'RENT:2500000 ELEC:513000 TAP:90000 WELL:48000 TRASH:30000 PREV_DEBT:450000' },
+               actual: { total: r.total, lines: r.lines.filter(l => !l.hidden).map(l => l.code + ':' + l.amount).join(' ') } };
+    } },
+  { id: 'BS-04', name: 'Bổ sung: hóa đơn đầu tiên chỉ có tiền nhà lẻ ngày', rule: 'Q-21, TC-27',
+    run: () => {
+      const r = computeInvoice({ contract: { startDate: '2026-12-20', rent: 2500000, rentMode: 'prepaid' }, room: { waterSources: ['tap'] }, group: {}, period: '2026-12' });
+      return { expected: { total: 968000, codes: 'RENT' }, actual: { total: r.total, codes: r.lines.map(l => l.code).join(',') } };
+    } },
 ];
 
 // Các TC không phải công thức — kiểm tra tay trên điện thoại/máy tính khi nghiệm thu.
