@@ -1,0 +1,7 @@
+# Không bao giờ đưa dữ liệu khách thuê lên GitHub (kho công khai).
+*.xlsx
+*.xls
+*.csv
+*.json.bak
+CCCD*/
+backup*/
