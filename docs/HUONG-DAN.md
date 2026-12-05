@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.5.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.6.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -52,6 +52,14 @@ Mở hóa đơn → **Thu tiền**, nhập số tiền khách đưa (thu nhiều
 
 ## Trả phòng
 Mở phòng → **Trả phòng / tất toán**: chọn ngày trả, nhập số cuối điện, nước, khấu trừ (nếu có, ghi lý do). App tính số tiền hoàn trả: cọc + tiền nhà những ngày chưa ở − điện nước cuối − nợ cũ − khấu trừ. User tất toán mà hoàn trả khác tiền cọc thì Admin phải duyệt.
+
+## Chi phí, báo cáo
+- **Chi phí → Thêm chi phí**. Hóa đơn điện tổng EVN: chọn loại "Điện tổng EVN", nhập tháng tiêu thụ (vd 2026-11) và số kWh để app đối chiếu.
+- **Báo cáo**: chọn tháng và nhóm nhà; xem doanh thu, thực thu, chi phí, lợi nhuận năm, đối chiếu điện EVN, tiền cọc đang giữ. Bấm **Xuất Excel** hoặc **PDF / In**.
+
+## Admin: sao lưu, khóa sổ
+- **Cài đặt → Sao lưu & khôi phục**: xuất Excel hoặc JSON mỗi tuần, cất ở nơi riêng (file có dữ liệu cá nhân khách).
+- **Cài đặt → Nhật ký sửa đổi & khóa sổ**: xem ai sửa gì; khóa sổ tháng đã chốt xong. Mở khóa cần nhập PIN và lý do.
 
 ## Bản mới
 Khi thấy thanh vàng **"Có bản cập nhật — chạm để tải lại"**, chạm vào để dùng bản mới.

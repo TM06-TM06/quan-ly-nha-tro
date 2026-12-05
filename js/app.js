@@ -24,6 +24,10 @@ import { renderInvoices } from './modules/inv/invoices.js';
 import { renderInvoice } from './modules/inv/invoice.js';
 import { renderDebts } from './modules/pay/debts.js';
 import { renderSettle } from './modules/con/settle.js';
+import { renderExpenses } from './modules/exp/expenses.js';
+import { renderReports } from './modules/rpt/reports.js';
+import { renderAudit } from './modules/sys/audit.js';
+import { renderBackup } from './modules/sys/backup.js';
 import { can } from './core/perm.js';
 
 const root = $('#app');
@@ -38,12 +42,15 @@ const NAV = [
   { id: 'invoices', icon: '🧾', label: 'Hóa đơn' },
   { id: 'debts', icon: '💰', label: 'Thu tiền', perm: 'payments.edit', more: true },
   { id: 'tenants', icon: '👥', label: 'Khách thuê', perm: 'tenants.view', more: true },
+  { id: 'expenses', icon: '🔧', label: 'Chi phí', perm: 'expenses.edit', more: true },
+  { id: 'reports', icon: '📊', label: 'Báo cáo', perm: 'reports.basic', more: true },
   { id: 'settings', icon: '⚙️', label: 'Cài đặt' },
 ];
 const SCREENS = {
   home: renderHome, rooms: renderRooms, settings: renderSettings, users: renderUsers,
   room: renderRoom, newtenant: renderNewTenant, tenants: renderTenants, import: renderImport,
   meters: renderMeters, invoices: renderInvoices, invoice: renderInvoice, debts: renderDebts, settle: renderSettle,
+  expenses: renderExpenses, reports: renderReports, audit: renderAudit, backup: renderBackup,
   groups: renderGroups, roomtypes: renderRoomTypes, prices: renderPrices, tariffs: renderTariffs, bank: renderBank, general: renderGeneral,
 };
 

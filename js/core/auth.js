@@ -135,3 +135,11 @@ export async function createUserAccount({ displayName, loginName, email, role, p
   await fb.signOut(auth2);
   return cred.user.uid;
 }
+
+/** Xác nhận lại PIN của người đang dùng (mở khóa sổ, khôi phục dữ liệu) — FR-SYS-03, 04. */
+export async function verifyOwnPin(pin) {
+  const { auth, fb } = await getFirebase();
+  const u = auth.currentUser;
+  try { await fb.reauthenticateWithCredential(u, fb.EmailAuthProvider.credential(u.email, pin)); }
+  catch { throw new Error('PIN không đúng.'); }
+}

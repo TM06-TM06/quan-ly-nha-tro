@@ -30,7 +30,8 @@ export async function renderInvoices(root, ctx) {
         ${groups.length > 1 ? `<select data-g>${groups.map(g => `<option value="${g.id}" ${g.id === gid ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>` : `<b>${esc(groups[0].name)}</b>`}
         <label class="row">Tháng <input type="month" data-p value="${period}" style="width:auto"></label>
       </div>
-      ${edit && (ready.length || missing.length) ? `<div class="card"><h2>Lập hóa đơn tháng ${period.slice(5)}/${period.slice(0, 4)}</h2>
+      ${d.lock ? '<p class="tag red">Tháng này đã khóa sổ: không lập thêm hóa đơn.</p>' : ''}
+      ${edit && !d.lock && (ready.length || missing.length) ? `<div class="card"><h2>Lập hóa đơn tháng ${period.slice(5)}/${period.slice(0, 4)}</h2>
         ${ready.length ? `<p>Sẵn sàng: <b>${ready.map(u => esc(u.room.code)).join(', ')}</b></p>` : ''}
         ${missing.length ? `<p class="warn-line">Chưa ghi đủ số, sẽ không lập: ${missing.map(u => `${esc(u.room.code)} (thiếu ${u.missing.map(t => METER_LABEL[t].toLowerCase()).join(', ')})`).join('; ')}</p>
           <button class="btn secondary" data-meters>📝 Đi ghi số</button>` : ''}

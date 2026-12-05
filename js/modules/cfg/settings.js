@@ -15,6 +15,8 @@ const MENU = [
   { go: 'bank', icon: '🏦', label: 'Ngân hàng & mã QR', perm: 'bank.edit' },
   { go: 'general', icon: '📄', label: 'Thông tin chung & hóa đơn', perm: 'settings.edit' },
   { go: 'users', icon: '👤', label: 'Quản lý người dùng', perm: 'users.manage' },
+  { go: 'audit', icon: '📜', label: 'Nhật ký sửa đổi & khóa sổ', perm: 'audit.view' },
+  { go: 'backup', icon: '💾', label: 'Sao lưu & khôi phục', perm: 'backup.manage' },
 ];
 
 export function renderSettings(root, { profile, go }) {
