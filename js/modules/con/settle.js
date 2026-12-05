@@ -7,6 +7,7 @@ import { settlementRefund, needsApproval } from '../../calc/settlement.js';
 import { unusedRentRefund, proratedRent, daysInMonth, countPersons } from '../../calc/rent.js';
 import { utilityLines, meterTypesOf, METER_LABEL } from '../../core/billing.js';
 import { roundVnd } from '../../calc/round.js';
+import { byDate } from '../../core/billdata.js';
 
 const UNIT = { electric: 'kWh', tap: 'm³', well: 'm³' };
 
@@ -14,7 +15,9 @@ const UNIT = { electric: 'kWh', tap: 'm³', well: 'm³' };
 export function computeSettlement({ contract, room, group, date, finals, readings, invoices, payments, priceRules, tariffs, members, deductions = 0 }) {
   const errors = [];
   if (contract.depositAmount == null) errors.push('Hợp đồng chưa ghi tiền cọc (Sửa hợp đồng trước)');
-  const prevOf = t => { const l = readings.filter(r => r.type === t && !r.cancelled).sort((a, b) => a.period.localeCompare(b.period)).at(-1); return l ? l.curr : (contract.initialReadings?.[t] ?? 0); };
+  // Số cũ = số mới của lần ghi cuối đã lên hóa đơn; các lần ghi chưa lập hóa đơn được tính vào tất toán.
+  const billedP = new Set(invoices.filter(i => !i.cancelled).map(i => i.period));
+  const prevOf = t => { const l = readings.filter(r => r.type === t && !r.cancelled && billedP.has(r.period)).sort(byDate).at(-1); return l ? l.curr : (contract.initialReadings?.[t] ?? 0); };
   const rd = Object.fromEntries(meterTypesOf(room).map(t => [t, { prev: prevOf(t), curr: finals[t], usage: Math.max(0, (finals[t] ?? 0) - prevOf(t)), readingDate: date }]));
   for (const t of meterTypesOf(room)) if (finals[t] == null) errors.push(`Chưa nhập số cuối ${METER_LABEL[t].toLowerCase()}`); else if (finals[t] < rd[t].prev) errors.push(`${METER_LABEL[t]}: số cuối nhỏ hơn số cũ ${rd[t].prev}`);
   const persons = Math.max(1, countPersons(members, date) || members.length);

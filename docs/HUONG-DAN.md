@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.8.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.9.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -42,10 +42,10 @@ Thêm/xóa người trên mọi phòng (trống hay đang thuê): mở phòng �
 Ghi số tháng đầu cho phòng chưa có chỉ số đầu: ô **Cũ** hiện thành ô nhập, gõ số chốt tháng trước rồi số mới; app lưu luôn số cũ vào hợp đồng.
 
 ## Ghi số và lập hóa đơn mỗi tháng
-1. Đầu tháng vào **Ghi số**, chọn tháng và ngày ghi. Mỗi phòng nhập số mới điện, nước máy, nước giếng (số cũ tự điền). Bấm **Lưu** (hoặc Enter) để sang phòng tiếp.
+1. Vào **Ghi số**, chọn ngày **ghi đến**. Mỗi phòng nhập số mới điện, nước máy, nước giếng (số cũ tự điền). Bấm **Lưu lần ghi** (hoặc Enter). Lần ghi kết thúc trong tháng nào thì vào hóa đơn tháng sau: muốn lập hóa đơn tháng 12 thì cần lần ghi đến 1 ngày trong tháng 11 (vd 30/11).
 2. Ghi đủ thì bấm **Sang lập hóa đơn** → **Lập hóa đơn**. Phòng chưa ghi đủ số sẽ không được lập và được liệt kê ra.
 3. Mở từng hóa đơn → **Gửi (Zalo…)** để gửi ảnh hóa đơn, hoặc **Lưu ảnh**, **PDF / In**.
-4. Ghi sai số: sửa trong Ghi số, nhập lý do. Hóa đơn chưa thu tiền được tính lại; đã thu thì phần chênh lệch sang hóa đơn tháng sau.
+4. Ghi sai số: Ghi số → **📜 Lịch sử ghi số** của phòng → **Sửa**, nhập lý do. Hóa đơn chưa thu tiền được tính lại; đã thu thì phần chênh lệch sang hóa đơn tháng sau.
 
 Tháng khách mới vào: hóa đơn chỉ có tiền nhà từ ngày vào đến hết tháng; điện nước tính từ tháng sau.
 
@@ -66,11 +66,13 @@ Mở phòng → **Trả phòng / tất toán**: chọn ngày trả, nhập số 
 ## Bản mới
 Khi thấy thanh vàng **"Có bản cập nhật — chạm để tải lại"**, chạm vào để dùng bản mới.
 
-## Ghi số ngày nào cũng được, sửa sau khi ghi (bản 1.8.0)
+## Ghi số theo khoảng ngày (bản 1.9.0)
 
-- Mỗi phòng có ô **Ngày ghi** riêng: chọn ngày bất kỳ trong tháng đang ghi. Ô "Ngày ghi (mặc định)" ở trên đặt sẵn ngày cho các phòng chưa ghi.
-- Mỗi tháng mỗi đồng hồ có 1 lần ghi. Ngày ghi phải sau lần ghi tháng trước và trước lần ghi tháng sau, nên không có 2 lần ghi trùng ngày. Muốn đổi số đã ghi thì sửa ngay ô đó và bấm **Lưu sửa đổi** (bắt buộc ghi lý do).
-- Sửa được số của bất kỳ tháng nào. Số cũ của tháng sau tự đổi theo. Hóa đơn liên quan tự tính lại; hóa đơn đã thu tiền, đã khóa sổ hoặc đã có hóa đơn tháng sau thì giữ nguyên và phần chênh lệch vào hóa đơn tháng sau.
+- Ghi lúc nào cũng được, nhiều lần trong tháng. Mỗi lần ghi tính **từ ngày sau lần ghi trước đến ngày bạn chọn**. Ví dụ đã ghi 01/12 – 05/12 thì lần sau chỉ ghi được đến ngày 06/12 trở đi.
+- Không ghi trùng ngày. Muốn gộp thành 01/12 – 31/12 thì mở **📜 Lịch sử ghi số** → **Sửa** lần ghi đó: đổi "Đến ngày" và số mới (lần ghi sau, nếu có, tự bắt đầu từ ngày kế tiếp và lấy số cũ mới).
+- **Xóa** được lần ghi gần nhất của mỗi đồng hồ (ghi lý do, vẫn còn trong nhật ký).
+- Hóa đơn tháng M cộng tất cả lần ghi kết thúc trong tháng M−1 (thu trước: tiền nhà tháng này, điện nước tháng trước). Mỗi thẻ phòng ghi rõ lần ghi sẽ vào hóa đơn tháng nào.
+- Sửa số hoặc ngày: hóa đơn liên quan tự tính lại; hóa đơn đã thu tiền, đã khóa sổ hoặc đã có hóa đơn tháng sau thì giữ nguyên, chênh lệch vào hóa đơn tháng sau.
 
 ## Hoàn tác / điều chỉnh hóa đơn
 

@@ -2,6 +2,20 @@
 import { listAll, listWhere, getOne } from './data.js';
 import { meterTypesOf, computeInvoice, isFirstPeriod } from './billing.js';
 
+/** Ngày kết thúc của lần ghi (bản cũ chỉ có readingDate). */
+export const toDateOf = r => r.toDate || r.readingDate || `${r.period}-01`;
+export const byDate = (a, b) => toDateOf(a).localeCompare(toDateOf(b));
+/** Lần ghi kết thúc trong tháng M vào hóa đơn tháng M+1 (thu trước: tiền nhà tháng này + điện nước tháng trước). */
+export const billPeriodOf = toDate => { const [y, m] = toDate.split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
+
+/** Gộp các lần ghi của 1 loại đồng hồ trong 1 tháng hóa đơn. */
+export function aggregate(list) {
+  if (!list.length) return null;
+  const a = list[0], z = list.at(-1);
+  return { ...z, prev: a.prev, curr: z.curr, usage: list.reduce((s, x) => s + (x.usage || 0), 0), fromDate: a.fromDate || null, toDate: toDateOf(z),
+    readingDate: toDateOf(z), parts: list.length, ids: list.map(x => x.id) };
+}
+
 export async function loadGroupPeriod(groupId, period) {
   const [groups, rooms, contracts, members, priceRules, tariffs, settings, readingsG, invoicesG, expenses, lock] = await Promise.all([
     listAll('houseGroups'), listWhere('rooms', 'groupId', groupId), listWhere('contracts', 'groupId', groupId), listAll('contractMembers').catch(() => []),
@@ -12,14 +26,17 @@ export async function loadGroupPeriod(groupId, period) {
   const units = rooms.filter(r => r.currentContractId).map(room => {
     const contract = live.find(c => c.id === room.currentContractId);
     if (!contract || contract.startDate.slice(0, 7) > period) return null;
-    const rds = readingsG.filter(x => x.contractId === contract.id && !x.cancelled);
-    const cur = Object.fromEntries(rds.filter(x => x.period === period).map(x => [x.type, x]));
+    const rds = readingsG.filter(x => x.contractId === contract.id && !x.cancelled).sort(byDate);
+    // Nhiều lần ghi trong 1 tháng hóa đơn: cộng dồn (số cũ của lần đầu → số mới của lần cuối).
+    const cur = {};
+    for (const t of meterTypesOf(room)) { const a = aggregate(rds.filter(x => x.type === t && x.period === period)); if (a) cur[t] = a; }
     const types = isFirstPeriod(contract, period) ? [] : meterTypesOf(room);
     const prevOf = type => {
-      const before = rds.filter(x => x.type === type && x.period < period).sort((a, b) => a.period.localeCompare(b.period));
+      const before = rds.filter(x => x.type === type && x.period < period);
       return before.length ? before.at(-1).curr : (contract.initialReadings?.[type] ?? null);
     };
-    const history = type => rds.filter(x => x.type === type && x.period < period).sort((a, b) => a.period.localeCompare(b.period)).map(x => x.usage);
+    const history = type => [...new Set(rds.filter(x => x.type === type && x.period < period).map(x => x.period))].sort()
+      .map(p => rds.filter(x => x.type === type && x.period === p).reduce((s, x) => s + (x.usage || 0), 0));
     const invoice = invoicesG.find(i => i.contractId === contract.id && i.period === period && !i.cancelled) || null;
     return { room, contract, cur, types, prevOf, history, invoice, rds, missing: types.filter(t => !cur[t]),
       members: members.filter(m => m.contractId === contract.id) };

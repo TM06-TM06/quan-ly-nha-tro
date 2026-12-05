@@ -1,6 +1,6 @@
 // Service worker: lưu đệm để mở app khi mất mạng, báo bản mới — FR-SYS-08, NFR-05, NFR-13.
 // Mỗi lần giao bản mới: tăng VERSION (trùng APP_VERSION trong js/config.js).
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 const CACHE = 'qlnt-' + VERSION;
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',

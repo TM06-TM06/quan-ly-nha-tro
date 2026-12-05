@@ -2,7 +2,7 @@
 // Cấu hình Firebase web là thông tin công khai theo thiết kế (không phải mật khẩu).
 // KHÔNG BAO GIỜ đưa mật khẩu, PIN hay khóa bí mật vào file này.
 
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.9.0';
 
 export const APP_NAME_DEFAULT = 'Quản Lý Nhà Trọ'; // Q-12
 
