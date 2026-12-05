@@ -8,17 +8,28 @@ import { renderLogin } from './modules/auth/login.js';
 import { renderHome } from './modules/sys/home.js';
 import { renderSettings } from './modules/cfg/settings.js';
 import { renderUsers } from './modules/auth/users.js';
+import { renderRooms } from './modules/cfg/rooms.js';
+import { renderGroups } from './modules/cfg/groups.js';
+import { renderRoomTypes } from './modules/cfg/roomtypes.js';
+import { renderPrices } from './modules/cfg/prices.js';
+import { renderTariffs } from './modules/cfg/tariffs.js';
+import { renderBank } from './modules/cfg/bank.js';
+import { renderGeneral } from './modules/cfg/general.js';
 
 const root = $('#app');
 let profile = null;
 let appName = APP_NAME_DEFAULT;
 
-// Menu theo thiết bị (sheet 09 'Điều hướng'): điện thoại 5 mục, iPad 7, máy tính 9. Bước 2 chỉ có các mục đã làm.
+// Menu theo thiết bị (sheet 09 'Điều hướng'): điện thoại 5 mục, iPad 7, máy tính 9. Chỉ hiện các mục đã làm.
 const NAV = [
   { id: 'home', icon: '🏠', label: 'Trang chủ' },
+  { id: 'rooms', icon: '🚪', label: 'Phòng' },
   { id: 'settings', icon: '⚙️', label: 'Cài đặt' },
 ];
-const SCREENS = { home: renderHome, settings: renderSettings, users: renderUsers };
+const SCREENS = {
+  home: renderHome, rooms: renderRooms, settings: renderSettings, users: renderUsers,
+  groups: renderGroups, roomtypes: renderRoomTypes, prices: renderPrices, tariffs: renderTariffs, bank: renderBank, general: renderGeneral,
+};
 
 function shell(current) {
   root.innerHTML = `

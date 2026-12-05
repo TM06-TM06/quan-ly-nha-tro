@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.0.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.1.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -16,6 +16,18 @@ Vào **Cài đặt** → **Đổi PIN** (nhập PIN cũ, PIN mới 2 lần) ho�
 
 ## Admin: quản lý người dùng
 **Cài đặt → Quản lý người dùng**: thêm người, đổi vai trò, **Khóa** (người đó không xem được dữ liệu nữa) hoặc **Mở khóa**.
+
+## Thiết lập ban đầu (Admin, làm theo thứ tự)
+1. **Cài đặt → Ngân hàng & mã QR**: thêm tài khoản nhận tiền.
+2. **Cài đặt → Nhóm nhà**: thêm nhóm (vd mã CH, tên Cộng Hòa), chọn cách tính điện và tài khoản ngân hàng.
+3. **Cài đặt → Loại phòng & giá thuê**: thêm loại phòng kèm giá thuê và ngày áp dụng. Phòng nào giá riêng thì tạo loại riêng.
+4. **Phòng → Thêm nhanh nhiều phòng**: gõ `MT, P1-P8` để tạo 9 phòng một lần, sau đó chạm từng phòng để sửa nguồn nước, diện tích.
+5. **Cài đặt → Đơn giá điện, nước, rác, internet**: nhập đơn giá nước máy, nước giếng, rác, internet (và điện nếu tính giá cố định).
+6. **Cài đặt → Biểu giá điện bậc thang & VAT**: bấm **Cài sẵn biểu giá EVN** (VAT 8% từ 01/11/2026, 10% từ 01/01/2027).
+7. **Cài đặt → Thông tin chung & hóa đơn**: tên nhà, số điện thoại, hạn đóng tiền… rồi bấm **Lưu**.
+
+**Đổi giá sau này:** không sửa giá cũ, mà thêm giá mới với ngày bắt đầu áp dụng. Hóa đơn các tháng trước giữ nguyên.
+User được sửa nhóm nhà và phòng; chỉ Admin sửa giá, ngân hàng và thông tin chung.
 
 ## Bản mới
 Khi thấy thanh vàng **"Có bản cập nhật — chạm để tải lại"**, chạm vào để dùng bản mới.

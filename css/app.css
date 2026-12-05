@@ -91,3 +91,41 @@ select { width: auto; }
 .update-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 70; min-height: 56px; border: 0; background: #f0b429; color: #1d2b2f; font: inherit; font-weight: 700; cursor: pointer; }
 .sync { color: var(--warn); font-weight: 600; }
 .sync:empty { display: none; }
+
+/* Bước 3 — Cài đặt, danh sách phòng (SCR-03, SCR-14) */
+textarea { width: 100%; font: inherit; padding: .5em .7em; border: 2px solid #c7d3d6; border-radius: var(--radius); }
+fieldset { border: 0; padding: 0; margin: 0 0 .9em; }
+fieldset > legend { font-weight: 600; margin-bottom: .3em; padding: 0; }
+.check { display: inline-flex; align-items: center; gap: .5em; min-height: 52px; margin-right: 1em; cursor: pointer; }
+.check input { width: 28px; height: 28px; min-height: 0; flex: none; }
+.field .hint, .hint { display: block; margin-top: .25em; font-size: .85em; }
+.form-err { color: var(--err); font-weight: 600; min-height: 1em; }
+.modal.wide { max-width: 620px; max-height: 92vh; overflow: auto; }
+.tag.grey { background: #eceff0; color: #4a5a5f; } .tag.green { background: #def3e6; color: #1f6b41; }
+.tag.blue { background: #dfeefc; color: #1d5a91; } .tag.yellow { background: #fdf1d6; color: #8a5a00; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: .2em 1em; margin: .6em 0 0; }
+.kv span { color: var(--muted); }
+.tbl { width: 100%; border-collapse: collapse; margin: .6em 0; }
+.tbl th, .tbl td { text-align: left; padding: .45em .4em; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl th { font-size: .85em; color: var(--muted); }
+.tbl .num { text-align: right; white-space: nowrap; }
+.tbl input.sm { min-height: 44px; width: 7em; }
+.big-num { font-size: 1.2em; font-weight: 700; color: var(--brand-dark); }
+.menu-list { background: #fff; border-radius: var(--radius); margin: 0 0 1em; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; }
+.menu-item { display: flex; align-items: center; gap: .8em; width: 100%; min-height: 64px; padding: 0 1em; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; text-align: left; cursor: pointer; }
+.menu-item span:nth-child(2) { flex: 1; font-weight: 600; }
+.menu-item .ico { font-size: 1.3em; }
+.filter { margin-bottom: .6em; }
+.room-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7em; margin-bottom: 1em; }
+@media (min-width: 600px) { .room-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1025px) { .room-grid { grid-template-columns: repeat(4, 1fr); } }
+.room-card { display: flex; flex-direction: column; align-items: flex-start; gap: .1em; min-height: 120px; padding: .7em .9em; border-radius: var(--radius); border: 0; border-left: 8px solid #9aa7ab; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); font: inherit; text-align: left; cursor: pointer; }
+.room-card .code { font-size: 1.35em; }
+.room-card .status { font-weight: 700; }
+.room-card.green { border-left-color: var(--ok); } .room-card.green .status { color: var(--ok); }
+.room-card.blue { border-left-color: #2b6cb0; } .room-card.blue .status { color: #2b6cb0; }
+.room-card.yellow { border-left-color: #d69e2e; } .room-card.yellow .status { color: #8a5a00; }
+.room-card.red { border-left-color: var(--err); } .room-card.red .status { color: var(--err); }
+.room-card.grey .status { color: #4a5a5f; }
+.bank { display: flex; gap: 1em; align-items: flex-start; flex-wrap: wrap; }
+img.qr { width: 160px; height: 160px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: block; margin-top: .4em; }
