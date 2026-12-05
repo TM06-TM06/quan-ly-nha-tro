@@ -2,7 +2,7 @@
 import { esc, money, todayVN, dateVN } from '../../core/format.js';
 import { toast, confirmBox } from '../../core/ui.js';
 import { can } from '../../core/perm.js';
-import { listAll, updateRecord } from '../../core/data.js';
+import { listAll, getOne, updateRecord } from '../../core/data.js';
 import { loadGroupPeriod, computeFor } from '../../core/billdata.js';
 import { METER_LABEL } from '../../core/billing.js';
 
@@ -61,10 +61,12 @@ export async function renderInvoices(root, ctx) {
       const dueDays = d.settings.dueDays ?? 5;
       for (const [u, r] of good) {
         const id = `HD-${d.group.code}-${u.room.code}-${period.replace('-', '')}`.toUpperCase();
-        await updateRecord('invoices', id, null, {
+        const prevDoc = await getOne('invoices', id).catch(() => null); // hóa đơn đã hủy trước đó → lập lại, giữ nhật ký
+        if (prevDoc && !prevDoc.cancelled) continue;
+        await updateRecord('invoices', id, prevDoc, {
           contractId: u.contract.id, roomId: u.room.id, roomCode: u.room.code, groupId: u.room.groupId, period, billingDate,
           dueDate: addDays(billingDate, dueDays), lines: r.lines, priceSnapshot: r.priceSnapshot, electricMethod: d.group.electricMethod || 'fixed',
-          personsCount: r.persons, total: r.total, charges: r.charges, paid: 0, balance: r.total, status: 'unpaid', version: 1, sentAt: null, cancelled: false,
+          personsCount: r.persons, total: r.total, charges: r.charges, paid: 0, balance: r.total, status: 'unpaid', version: prevDoc?.sentAt ? (prevDoc.version || 1) + 1 : 1, sentAt: null, cancelled: false, cancelReason: null, cancelledAt: null,
         });
         for (const l of r.lines.filter(x => x.adjustmentId)) await updateRecord('adjustments', l.adjustmentId, { appliedInvoiceId: null }, { appliedInvoiceId: id });
       }

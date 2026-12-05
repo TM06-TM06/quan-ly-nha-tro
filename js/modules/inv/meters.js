@@ -5,7 +5,8 @@ import { toast, confirmBox } from '../../core/ui.js';
 import { can } from '../../core/perm.js';
 import { listAll, getOne, updateRecord, addRecord } from '../../core/data.js';
 import { checkReading } from '../../calc/meter.js';
-import { loadGroupPeriod, computeFor } from '../../core/billdata.js';
+import { loadGroupPeriod } from '../../core/billdata.js';
+import { refreshInvoice } from '../../core/invfix.js';
 import { METER_LABEL } from '../../core/billing.js';
 import { formModal } from '../../core/form.js';
 
@@ -31,13 +32,14 @@ export async function renderMeters(root, ctx) {
       <div class="row">
         ${groups.length > 1 ? `<select data-g>${groups.map(g => `<option value="${g.id}" ${g.id === gid ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>` : `<b>${esc(groups[0].name)}</b>`}
         <label class="row">Tháng <input type="month" data-p value="${period}" style="width:auto"></label>
-        <label class="row">Ngày ghi <input type="date" data-d value="${readDate}" style="width:auto"></label>
+        <label class="row">Ngày ghi (mặc định) <input type="date" data-d value="${readDate}" style="width:auto"></label>
       </div>
       <p class="${missing ? 'tag yellow' : 'tag green'}">${missing ? `Còn ${missing}/${units.length} phòng chưa ghi đủ số tháng ${period.slice(5)}/${period.slice(0, 4)}` : `Đã ghi đủ ${units.length} phòng`}</p>
       ${d.lock ? '<p class="tag red">Tháng này đã khóa sổ: sửa số sẽ tạo điều chỉnh sang kỳ sau.</p>' : ''}
       ${units.length ? '' : '<div class="card"><p>Không có phòng cần ghi số trong tháng này. Phòng mới vào trong tháng chỉ thu tiền nhà kỳ đầu.</p></div>'}
       <div class="meter-list">${units.map(u => `<div class="card meter-card ${u.missing.length ? '' : 'done'}" data-unit="${u.contract.id}">
         <div class="row-between"><b class="code">${esc(u.room.code)}</b>${u.missing.length ? '<span class="tag yellow">Chưa ghi</span>' : '<span class="tag green">Đã ghi</span>'}</div>
+        <label class="row mdate-row"><small>Ngày ghi</small> <input type="date" class="mdate" value="${Object.values(u.cur)[0]?.readingDate || readDate}" ${edit ? '' : 'disabled'} style="width:auto"></label>
         ${u.types.map(t => { const r = u.cur[t]; const prev = r ? r.prev : u.prevOf(t); return `<div class="meter-row">
           <span class="mlabel">${t === 'electric' ? '⚡ Điện' : t === 'tap' ? '🚰 Nước máy' : '🪣 Nước giếng'}</span>
           ${prev == null ? `<label class="old">Cũ <input class="mold" inputmode="decimal" type="number" min="0" data-t="${t}" ${edit ? '' : 'disabled'} placeholder="số cũ" aria-label="Số cũ ${METER_LABEL[t]} phòng ${esc(u.room.code)}"></label>` : `<span class="old">Cũ <b>${prev}</b></span>`}
@@ -51,8 +53,8 @@ export async function renderMeters(root, ctx) {
     </section>`;
 
     root.querySelector('[data-g]')?.addEventListener('change', e => { gid = e.target.value; localStorage.setItem(GKEY, gid); draw(); });
-    root.querySelector('[data-p]').onchange = e => { if (e.target.value) { period = e.target.value; draw(); } };
-    root.querySelector('[data-d]').onchange = e => { readDate = e.target.value || todayVN(); };
+    root.querySelector('[data-p]').onchange = e => { if (e.target.value) { period = e.target.value; if (readDate.slice(0, 7) !== period) readDate = period === todayVN().slice(0, 7) ? todayVN() : `${period}-01`; draw(); } };
+    root.querySelector('[data-d]').onchange = e => { readDate = e.target.value || todayVN(); root.querySelectorAll('.meter-card:not(.done) .mdate').forEach(x => { x.value = readDate; }); };
     root.querySelector('[data-inv]')?.addEventListener('click', () => go('invoices:' + period));
     // Phòng chưa có chỉ số đầu: nhập số cũ ngay tại đây (lưu luôn vào hợp đồng).
     root.querySelectorAll('.mold').forEach(o => o.addEventListener('input', () => {
@@ -80,6 +82,17 @@ export async function renderMeters(root, ctx) {
       olds[o.dataset.t] = Number(o.value);
     }
     const prevOf = t => u.cur[t] ? u.cur[t].prev : (u.prevOf(t) ?? olds[t]);
+    // Ngày ghi: bất kỳ ngày nào trong tháng; mỗi ngày chỉ 1 lần ghi — trùng ngày thì sửa lần ghi đó hoặc chọn ngày sau.
+    const date = card.querySelector('.mdate')?.value || readDate;
+    if (date.slice(0, 7) !== period) { warn.textContent = `Ngày ghi phải nằm trong tháng ${period.slice(5)}/${period.slice(0, 4)}.`; return; }
+    if (date > todayVN()) { warn.textContent = 'Ngày ghi chưa tới.'; return; }
+    for (const t of u.types) {
+      const live = u.rds.filter(x => x.type === t && !x.cancelled && x.period !== period);
+      const before = live.filter(x => x.period < period).sort((a, b) => a.period.localeCompare(b.period)).at(-1);
+      const after = live.filter(x => x.period > period).sort((a, b) => a.period.localeCompare(b.period))[0];
+      if (before && before.readingDate >= date) { warn.textContent = `Ngày ${dateVN(date)} trùng hoặc trước lần ghi trước (${dateVN(before.readingDate)}). Chọn ngày sau đó, hoặc sửa lần ghi cũ ở tháng ${before.period.slice(5)}.`; return; }
+      if (after && after.readingDate <= date) { warn.textContent = `Ngày ${dateVN(date)} trùng hoặc sau lần ghi tháng ${after.period.slice(5)} (${dateVN(after.readingDate)}).`; return; }
+    }
     for (const inp of card.querySelectorAll('.mnew')) {
       if (inp.value === '') { warn.textContent = `Chưa nhập số mới ${METER_LABEL[inp.dataset.t].toLowerCase()}.`; inp.focus(); return; }
       vals[inp.dataset.t] = Number(inp.value);
@@ -92,16 +105,13 @@ export async function renderMeters(root, ctx) {
       if (c.status === 'block') { warn.textContent = `${METER_LABEL[t]}: ${c.message}`; return; }
       if (c.status !== 'ok' && !await confirmBox(`Phòng ${u.room.code} · ${METER_LABEL[t]}`, `${c.message} (cũ ${prev} → mới ${vals[t]})`, 'Đúng, lưu')) return;
     }
-    const changed = u.types.filter(t => u.cur[t] && u.cur[t].curr !== vals[t]);
+    const changed = u.types.filter(t => u.cur[t] && (u.cur[t].curr !== vals[t] || u.cur[t].readingDate !== date));
+    const valChanged = changed.filter(t => u.cur[t].curr !== vals[t]);
     let reason = null;
     if (changed.length) {
-      // Sửa chỉ số đã ghi — FR-MTR-06: bắt buộc lý do.
-      const nextExists = d.units && (await listAll('meterReadings')).some(x => x.contractId === u.contract.id && x.period > period && changed.includes(x.type) && !x.cancelled);
-      if (nextExists) { warn.textContent = 'Tháng sau đã ghi số: chỉ sửa được lần ghi gần nhất. Hãy sửa ở tháng mới nhất.'; return; }
+      // Sửa chỉ số đã ghi (tháng nào cũng sửa được) — FR-MTR-06: bắt buộc lý do.
       reason = await askReason(); if (!reason) return;
     }
-    const paidOrLocked = u.invoice && ((u.invoice.paid || 0) > 0 || d.lock);
-    const oldInvoice = u.invoice;
     if (Object.keys(olds).length) {
       const ir = { ...(u.contract.initialReadings || {}), ...olds };
       await updateRecord('contracts', u.contract.id, u.contract, { initialReadings: ir }, 'Nhập chỉ số đầu khi ghi số');
@@ -109,23 +119,31 @@ export async function renderMeters(root, ctx) {
     }
     for (const t of u.types) {
       const prev = prevOf(t);
-      const rec = { contractId: u.contract.id, roomId: u.room.id, groupId: u.room.groupId, period, readingDate: u.cur[t]?.readingDate || readDate,
+      const rec = { contractId: u.contract.id, roomId: u.room.id, groupId: u.room.groupId, period, readingDate: date,
         type: t, prev, curr: vals[t], usage: Math.max(0, vals[t] - prev), meterReplaced: false, editReason: u.cur[t] ? reason : null };
       if (!u.cur[t] || changed.includes(t)) await updateRecord('meterReadings', `${u.contract.id}_${period}_${t}`, u.cur[t] || null, rec, reason);
       u.cur[t] = { id: `${u.contract.id}_${period}_${t}`, ...rec };
     }
-    if (changed.length && oldInvoice) {
-      const fresh = await computeFor(d, u, period);
-      if (paidOrLocked) {
-        // BR-11: hóa đơn cũ giữ nguyên, chênh lệch sang kỳ sau.
-        const diff = ['ELEC', 'TAP', 'WELL'].reduce((s, code) => s + (fresh.lines.find(l => l.code === code)?.amount || 0) - (oldInvoice.lines.find(l => l.code === code)?.amount || 0), 0);
-        if (diff) await addRecord('adjustments', { contractId: u.contract.id, targetPeriod: nextPeriodOf(period), sourceInvoiceId: oldInvoice.id, amount: diff, reason, appliedInvoiceId: null });
-        toast(`Đã lưu. Chênh lệch ${money(diff)} sẽ vào hóa đơn tháng sau.`);
-      } else {
-        await updateRecord('invoices', oldInvoice.id, oldInvoice, { lines: fresh.lines, total: fresh.total, charges: fresh.charges, balance: fresh.total - (oldInvoice.paid || 0),
-          priceSnapshot: fresh.priceSnapshot, personsCount: fresh.persons, version: (oldInvoice.version || 1) + (oldInvoice.sentAt ? 1 : 0) }, reason);
-        toast('Đã lưu và tính lại hóa đơn tháng này.' + (oldInvoice.sentAt ? ' Nhớ gửi lại bản điều chỉnh cho khách.' : ''));
+    if (changed.length) {
+      const msgs = [];
+      // Số mới tháng này là số cũ của lần ghi tháng sau: cập nhật theo.
+      const nextP = new Set();
+      for (const t of valChanged) {
+        const nx = u.rds.filter(x => x.type === t && !x.cancelled && x.period > period).sort((a, b) => a.period.localeCompare(b.period))[0];
+        if (!nx) continue;
+        await updateRecord('meterReadings', nx.id, nx, { prev: vals[t], usage: Math.max(0, nx.curr - vals[t]), editReason: reason }, `${reason} (số cũ theo tháng ${period.slice(5)})`);
+        if (nx.curr < vals[t]) msgs.push(`Chú ý: ${METER_LABEL[t].toLowerCase()} tháng ${nx.period.slice(5)} (${nx.curr}) nhỏ hơn số mới ${vals[t]}, hãy kiểm tra.`);
+        nextP.add(nx.period);
       }
+      for (const p of [period, ...[...nextP].sort()]) {
+        try {
+          const r = await refreshInvoice(u.room.groupId, u.contract.id, p, reason);
+          if (r?.mode === 'adjust' && r.diff) msgs.push(`Hóa đơn ${r.inv.id} ${r.why}: chênh lệch ${money(r.diff)} sẽ vào hóa đơn tháng sau.`);
+          if (r?.mode === 'inplace') msgs.push(`Đã tính lại hóa đơn ${r.inv.id}.` + (r.sent ? ' Nhớ gửi lại bản điều chỉnh cho khách.' : ''));
+        } catch (e) { msgs.push(e.message); }
+      }
+      toast(['Đã lưu sửa đổi.', ...msgs].join(' '), msgs.some(m => /Chú ý|Không/.test(m)) ? 'err' : 'info', 8000);
+      return draw();
     } else toast(`Đã lưu phòng ${u.room.code}.`);
     // Lưu & phòng tiếp — FR-MTR-04.
     card.classList.add('done');
@@ -142,6 +160,5 @@ export async function renderMeters(root, ctx) {
       obs.observe(document.body, { childList: true });
     });
   }
-  const nextPeriodOf = p => { const [y, m] = p.split('-').map(Number); return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`; };
   await draw();
 }

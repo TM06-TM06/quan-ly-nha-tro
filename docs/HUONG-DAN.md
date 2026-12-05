@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.7.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.8.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -65,3 +65,18 @@ Mở phòng → **Trả phòng / tất toán**: chọn ngày trả, nhập số 
 
 ## Bản mới
 Khi thấy thanh vàng **"Có bản cập nhật — chạm để tải lại"**, chạm vào để dùng bản mới.
+
+## Ghi số ngày nào cũng được, sửa sau khi ghi (bản 1.8.0)
+
+- Mỗi phòng có ô **Ngày ghi** riêng: chọn ngày bất kỳ trong tháng đang ghi. Ô "Ngày ghi (mặc định)" ở trên đặt sẵn ngày cho các phòng chưa ghi.
+- Mỗi tháng mỗi đồng hồ có 1 lần ghi. Ngày ghi phải sau lần ghi tháng trước và trước lần ghi tháng sau, nên không có 2 lần ghi trùng ngày. Muốn đổi số đã ghi thì sửa ngay ô đó và bấm **Lưu sửa đổi** (bắt buộc ghi lý do).
+- Sửa được số của bất kỳ tháng nào. Số cũ của tháng sau tự đổi theo. Hóa đơn liên quan tự tính lại; hóa đơn đã thu tiền, đã khóa sổ hoặc đã có hóa đơn tháng sau thì giữ nguyên và phần chênh lệch vào hóa đơn tháng sau.
+
+## Hoàn tác / điều chỉnh hóa đơn
+
+Mở hóa đơn → khung **Điều chỉnh / hoàn tác**:
+- **🔄 Tính lại theo số liệu mới**: sau khi sửa giá, số người, chỉ số.
+- **➕ Thêm / bớt khoản**: cộng thêm hoặc giảm bớt một khoản có tên và lý do.
+- **↩️ Hủy hóa đơn**: chỉ khi chưa thu tiền, chưa khóa sổ, chưa có hóa đơn tháng sau. Sau đó vào màn Hóa đơn bấm Lập lại.
+Mọi thao tác ghi vào Nhật ký sửa đổi.
+

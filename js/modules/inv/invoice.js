@@ -5,6 +5,9 @@ import { can } from '../../core/perm.js';
 import { getOne, listAll, listWhere, updateRecord } from '../../core/data.js';
 import { INV_STATUS } from './invoices.js';
 import { openPayment, openDebtEdit, paymentsOf, PAY_METHODS } from '../../core/payments.js';
+import { editState, refreshInvoice, addManualLine, removeManualLine, cancelInvoice, MANUAL } from '../../core/invfix.js';
+import { formModal } from '../../core/form.js';
+import { confirmBox } from '../../core/ui.js';
 
 const n = v => Number(v || 0).toLocaleString('vi-VN');
 /** Dòng phụ: cũ → mới = dùng × đơn giá · ghi chú. */
@@ -35,9 +38,13 @@ export async function renderInvoice(root, ctx) {
   const st = INV_STATUS[inv.status] || ['', 'grey'];
   const [pays, siblings] = await Promise.all([paymentsOf(inv.id), listWhere('invoices', 'contractId', inv.contractId)]);
   const newer = siblings.filter(i => !i.cancelled && i.period > inv.period).sort((a, b) => a.period.localeCompare(b.period))[0];
-  const staffPay = can(profile, 'payments.edit');
+  const staffPay = can(profile, 'payments.edit') && !inv.cancelled;
+  const staffInv = can(profile, 'invoices.edit') && !inv.cancelled;
+  const es = staffInv ? await editState(inv) : null;
+  const manual = inv.lines.filter(l => l.code === MANUAL);
   root.innerHTML = `<section class="screen">
     <button class="btn link" data-back>← Hóa đơn</button>
+    ${inv.cancelled ? `<p class="tag red">Hóa đơn đã hủy ngày ${dateVN(inv.cancelledAt)}${inv.cancelReason ? ': ' + esc(inv.cancelReason) : ''}. Lập lại ở màn Hóa đơn tháng ${inv.period.slice(5)}/${inv.period.slice(0, 4)}.</p>` : ''}
     <div class="row"><span class="tag ${st[1]}">${st[0]}</span>${inv.sentAt ? '<span class="tag blue">Đã gửi</span>' : '<span class="tag grey">Chưa gửi</span>'}
       ${inv.version > 1 ? `<span class="tag yellow">Bản điều chỉnh lần ${inv.version - 1}</span>` : ''}</div>
     <div class="invoice" id="invoice-print">
@@ -61,6 +68,14 @@ export async function renderInvoice(root, ctx) {
       <button class="btn secondary" data-png>🖼️ Lưu ảnh</button>
       <button class="btn secondary" data-pdf>📄 PDF / In</button>
     </div>
+    ${staffInv ? `<div class="card no-print"><h2>Điều chỉnh / hoàn tác</h2>
+      <p class="muted">${es.inPlace ? 'Hóa đơn chưa thu tiền: sửa thẳng vào hóa đơn này' + (inv.sentAt ? ', nhớ gửi lại bản điều chỉnh cho khách.' : '.') : `Hóa đơn ${es.why}: hóa đơn này giữ nguyên, phần chênh lệch tự cộng/trừ vào hóa đơn tháng sau.`}</p>
+      ${manual.length && es.inPlace ? manual.map((l, i) => `<p>${esc(l.label)}: <b>${money(l.amount)}</b> <button class="btn link" data-rmman="${i}">Bỏ khoản này</button></p>`).join('') : ''}
+      <div class="row">
+        <button class="btn secondary" data-recalc>🔄 Tính lại theo số liệu mới</button>
+        <button class="btn secondary" data-manual>➕ Thêm / bớt khoản</button>
+        ${es.canCancel ? '<button class="btn danger" data-cancel>↩️ Hủy hóa đơn</button>' : ''}
+      </div></div>` : ''}
   </section>`;
   root.querySelector('[data-back]').onclick = () => go('invoices:' + inv.period);
   const markSent = async () => { if (!inv.sentAt && can(profile, 'invoices.edit')) { await updateRecord('invoices', inv.id, inv, { sentAt: new Date().toISOString() }); inv.sentAt = true; } };
@@ -84,6 +99,43 @@ export async function renderInvoice(root, ctx) {
   };
   root.querySelector('[data-pdf]').onclick = () => window.print();
   root.querySelector('[data-pay]')?.addEventListener('click', async () => { if (await openPayment(inv, profile)) { toast('Đã ghi nhận thu tiền.'); renderInvoice(root, ctx); } });
+  const reload = () => renderInvoice(root, ctx);
+  const askReason = (title, fields = [], init = {}) => new Promise(res => {
+    let done = false;
+    const f = formModal(title, [...fields, { key: 'reason', label: 'Lý do (bắt buộc, ghi vào nhật ký)', required: true }], init, async v => { done = true; res(v); });
+    const obs = new MutationObserver(() => { if (!document.body.contains(f)) { obs.disconnect(); if (!done) res(null); } });
+    obs.observe(document.body, { childList: true });
+  });
+  const rounding = settings.roundingUnit ?? 1000;
+  root.querySelector('[data-recalc]')?.addEventListener('click', async () => {
+    const v = await askReason('Tính lại hóa đơn', [], { reason: 'Tính lại theo chỉ số/đơn giá mới' }); if (!v) return;
+    try {
+      const r = await refreshInvoice(inv.groupId, inv.contractId, inv.period, v.reason);
+      if (!r) toast('Không tìm thấy dữ liệu hợp đồng của hóa đơn này.', 'err');
+      else if (r.mode === 'adjust') toast(r.diff ? `Chênh lệch ${money(r.diff)} sẽ vào hóa đơn tháng sau.` : 'Không có chênh lệch.');
+      else toast(r.diff ? `Đã tính lại, tổng thay đổi ${money(r.diff)}.` : 'Đã tính lại, tổng không đổi.');
+      reload();
+    } catch (e) { toast(e.message, 'err', 8000); }
+  });
+  root.querySelector('[data-manual]')?.addEventListener('click', async () => {
+    const v = await askReason('Thêm / bớt khoản', [
+      { key: 'label', label: 'Tên khoản (in trên hóa đơn)', required: true },
+      { key: 'dir', label: 'Loại', type: 'select', required: true, options: [['add', 'Cộng thêm'], ['sub', 'Giảm bớt']] },
+      { key: 'amount', label: 'Số tiền (đồng)', type: 'money', required: true }], { dir: 'add' });
+    if (!v) return;
+    if (!(v.amount > 0)) return toast('Số tiền phải lớn hơn 0.', 'err');
+    const r = await addManualLine(inv, { label: v.label, amount: v.dir === 'sub' ? -v.amount : v.amount, reason: v.reason }, rounding);
+    toast(r.mode === 'adjust' ? 'Đã ghi, khoản này sẽ vào hóa đơn tháng sau.' : 'Đã cập nhật hóa đơn.'); reload();
+  });
+  root.querySelectorAll('[data-rmman]').forEach(b => b.onclick = async () => {
+    const v = await askReason('Bỏ khoản đã thêm'); if (!v) return;
+    await removeManualLine(inv, Number(b.dataset.rmman), v.reason, rounding); toast('Đã bỏ khoản.'); reload();
+  });
+  root.querySelector('[data-cancel]')?.addEventListener('click', async () => {
+    if (!await confirmBox(`Hủy hóa đơn ${inv.id}?`, 'Hóa đơn bị hủy không tính vào công nợ, doanh thu. Sau khi sửa số liệu, bấm Lập hóa đơn lại ở màn Hóa đơn.', 'Hủy hóa đơn')) return;
+    const v = await askReason('Lý do hủy hóa đơn'); if (!v) return;
+    try { await cancelInvoice(inv, v.reason); toast('Đã hủy hóa đơn.'); go('invoices:' + inv.period); } catch (e) { toast(e.message, 'err', 8000); }
+  });
   root.querySelector('[data-debt]')?.addEventListener('click', async () => { if (await openDebtEdit(inv, settings.roundingUnit ?? 1000)) { toast('Đã sửa nợ kỳ trước.'); renderInvoice(root, ctx); } });
 }
 

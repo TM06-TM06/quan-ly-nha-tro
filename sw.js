@@ -1,6 +1,6 @@
 // Service worker: lưu đệm để mở app khi mất mạng, báo bản mới — FR-SYS-08, NFR-05, NFR-13.
 // Mỗi lần giao bản mới: tăng VERSION (trùng APP_VERSION trong js/config.js).
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const CACHE = 'qlnt-' + VERSION;
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
@@ -11,7 +11,7 @@ const SHELL = [
   './js/modules/auth/login.js', './js/modules/auth/users.js', './js/modules/sys/home.js', './js/modules/cfg/settings.js',
   './js/modules/cfg/groups.js', './js/modules/cfg/rooms.js', './js/modules/cfg/roomtypes.js', './js/modules/cfg/prices.js',
   './js/modules/cfg/tariffs.js', './js/modules/con/room.js', './js/modules/con/newtenant.js',
-  './js/modules/ten/tenants.js', './js/modules/ten/import.js', './js/core/xlsxread.js', './js/core/billing.js', './js/core/billdata.js', './js/core/payments.js', './js/core/roomstate.js', './js/core/contracts.js', './js/modules/pay/debts.js', './js/modules/con/settle.js',
+  './js/modules/ten/tenants.js', './js/modules/ten/import.js', './js/core/xlsxread.js', './js/core/billing.js', './js/core/billdata.js', './js/core/payments.js', './js/core/roomstate.js', './js/core/contracts.js', './js/core/invfix.js', './js/modules/pay/debts.js', './js/modules/con/settle.js',
   './js/core/xlsxwrite.js', './js/modules/exp/expenses.js', './js/modules/rpt/reports.js', './js/modules/sys/audit.js', './js/modules/sys/backup.js',
   './js/modules/inv/meters.js', './js/modules/inv/invoices.js', './js/modules/inv/invoice.js', './js/modules/ten/tenantform.js', './js/modules/cfg/bank.js', './js/modules/cfg/general.js',
   './js/calc/round.js', './js/calc/meter.js', './js/calc/electric.js', './js/calc/water.js', './js/calc/rent.js',

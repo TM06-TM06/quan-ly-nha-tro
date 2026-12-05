@@ -21,7 +21,7 @@ export async function loadGroupPeriod(groupId, period) {
     };
     const history = type => rds.filter(x => x.type === type && x.period < period).sort((a, b) => a.period.localeCompare(b.period)).map(x => x.usage);
     const invoice = invoicesG.find(i => i.contractId === contract.id && i.period === period && !i.cancelled) || null;
-    return { room, contract, cur, types, prevOf, history, invoice, missing: types.filter(t => !cur[t]),
+    return { room, contract, cur, types, prevOf, history, invoice, rds, missing: types.filter(t => !cur[t]),
       members: members.filter(m => m.contractId === contract.id) };
   }).filter(Boolean).sort((a, b) => a.room.code.localeCompare(b.room.code, 'vi', { numeric: true }));
   // Hóa đơn EVN gần nhất của nhóm (cách tính điện 3).
