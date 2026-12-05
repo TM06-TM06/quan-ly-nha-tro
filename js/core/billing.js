@@ -30,31 +30,10 @@ export function rentLine(contract, period) {
   return { code: 'RENT', label: `Tiền nhà ${ddmm(from)} – ${ddmm(to)}`, amount };
 }
 
-/** Đơn giá dịch vụ có hiệu lực cho nhóm nhà tại ngày — BR-14. */
-const rule = (rules, item, date, groupId) => pickEffective(rules.filter(r => r.item === item), date, groupId);
 
-/**
- * @param {object} d
- *  contract, room, group, period, readings {electric?, tap?, well?} (bản ghi kỳ này), members (contractMembers),
- *  priceRules, tariffs, evnBill ({amount,kwh}|null), settings, priorInvoices (cùng hợp đồng, kỳ trước), payments (cùng hợp đồng),
- *  adjustments (cùng hợp đồng, chưa áp dụng)
- * @returns {{lines, total, persons, refDate, priceSnapshot, charges, errors:string[]}}
- */
-export function computeInvoice(d) {
-  const { contract, room, group, period, readings = {}, members = [], priceRules = [], tariffs = [], evnBill = null,
-    settings = {}, priorInvoices = [], payments = [], adjustments = [] } = d;
-  const errors = [];
+/** Dòng điện, nước (+ rác, internet nếu services) — dùng cho hóa đơn tháng và tất toán. */
+export function utilityLines({ room, group, readings = {}, persons, refDate, priceRules = [], tariffs = [], evnBill = null, errors = [], snap = {}, services = true }) {
   const lines = [];
-  const first = isFirstPeriod(contract, period);
-  const refDate = readings.electric?.readingDate || `${period}-01`;
-  const persons = countPersons(members, refDate);
-  const snap = { rent: contract.rent };
-
-  const rl = rentLine(contract, period);
-  if (rl) lines.push(rl);
-
-  // Hóa đơn đầu tiên chỉ có tiền nhà (TC-27). Các tháng sau: điện, nước, rác, internet.
-  if (!first) {
     const e = readings.electric;
     if (!e) errors.push('Chưa ghi số điện');
     else {
@@ -85,14 +64,41 @@ export function computeInvoice(d) {
       else if (!r) errors.push(`Chưa ghi số ${METER_LABEL[w].toLowerCase()}`);
       else lines.push({ code: w.toUpperCase(), label: METER_LABEL[w], prev: r.prev, curr: r.curr, qty: r.usage, unit: 'm³', unitPrice: p.unitPrice, amount: serviceCharge(p.method, { usage: r.usage, persons, unitPrice: p.unitPrice }) });
     }
-    for (const [item, code, label] of [['trash', 'TRASH', 'Phí rác'], ['internet', 'NET', 'Internet']]) {
+    if (services) for (const [item, code, label] of [['trash', 'TRASH', 'Phí rác'], ['internet', 'NET', 'Internet']]) {
       if (item === 'internet' && !room.hasInternet) continue;
       const p = rule(priceRules, item, refDate, room.groupId);
       if (!p) continue;
       snap[item] = { method: p.method, unitPrice: p.unitPrice };
       lines.push({ code, label, unitPrice: p.unitPrice, amount: serviceCharge(p.method, { usage: 0, persons, unitPrice: p.unitPrice }) });
     }
-  }
+  return lines;
+}
+
+/** Đơn giá dịch vụ có hiệu lực cho nhóm nhà tại ngày — BR-14. */
+const rule = (rules, item, date, groupId) => pickEffective(rules.filter(r => r.item === item), date, groupId);
+
+/**
+ * @param {object} d
+ *  contract, room, group, period, readings {electric?, tap?, well?} (bản ghi kỳ này), members (contractMembers),
+ *  priceRules, tariffs, evnBill ({amount,kwh}|null), settings, priorInvoices (cùng hợp đồng, kỳ trước), payments (cùng hợp đồng),
+ *  adjustments (cùng hợp đồng, chưa áp dụng)
+ * @returns {{lines, total, persons, refDate, priceSnapshot, charges, errors:string[]}}
+ */
+export function computeInvoice(d) {
+  const { contract, room, group, period, readings = {}, members = [], priceRules = [], tariffs = [], evnBill = null,
+    settings = {}, priorInvoices = [], payments = [], adjustments = [] } = d;
+  const errors = [];
+  const lines = [];
+  const first = isFirstPeriod(contract, period);
+  const refDate = readings.electric?.readingDate || `${period}-01`;
+  const persons = countPersons(members, refDate);
+  const snap = { rent: contract.rent };
+
+  const rl = rentLine(contract, period);
+  if (rl) lines.push(rl);
+
+  // Hóa đơn đầu tiên chỉ có tiền nhà (TC-27). Các tháng sau: điện, nước, rác, internet.
+  if (!first) lines.push(...utilityLines({ room, group, readings, persons, refDate, priceRules, tariffs, evnBill, errors, snap }));
   for (const a of adjustments) lines.push({ code: 'ADJ', label: `Điều chỉnh kỳ trước${a.reason ? ': ' + a.reason : ''}`, amount: a.amount, adjustmentId: a.id });
 
   // Công nợ — BR-09: số dư = Σ phát sinh các hóa đơn trước − Σ đã thu.

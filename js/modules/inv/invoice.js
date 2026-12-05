@@ -4,6 +4,7 @@ import { toast } from '../../core/ui.js';
 import { can } from '../../core/perm.js';
 import { getOne, listAll, listWhere, updateRecord } from '../../core/data.js';
 import { INV_STATUS } from './invoices.js';
+import { openPayment, openDebtEdit, paymentsOf, PAY_METHODS } from '../../core/payments.js';
 
 const n = v => Number(v || 0).toLocaleString('vi-VN');
 /** Dòng phụ: cũ → mới = dùng × đơn giá · ghi chú. */
@@ -32,6 +33,9 @@ export async function renderInvoice(root, ctx) {
   if (!v) { root.innerHTML = '<section class="screen"><p>Không tìm thấy hóa đơn.</p></section>'; return; }
   const { inv, settings, group, bank } = v;
   const st = INV_STATUS[inv.status] || ['', 'grey'];
+  const [pays, siblings] = await Promise.all([paymentsOf(inv.id), listWhere('invoices', 'contractId', inv.contractId)]);
+  const newer = siblings.filter(i => !i.cancelled && i.period > inv.period).sort((a, b) => a.period.localeCompare(b.period))[0];
+  const staffPay = can(profile, 'payments.edit');
   root.innerHTML = `<section class="screen">
     <button class="btn link" data-back>← Hóa đơn</button>
     <div class="row"><span class="tag ${st[1]}">${st[0]}</span>${inv.sentAt ? '<span class="tag blue">Đã gửi</span>' : '<span class="tag grey">Chưa gửi</span>'}
@@ -48,7 +52,11 @@ export async function renderInvoice(root, ctx) {
         <div>${bank ? `${esc(bank.bankName)} · <b>${esc(bank.accountNo)}</b><br>${esc(bank.accountName)}<br>` : ''}Nội dung chuyển khoản: <b>${esc(v.transferNote)}</b>
         ${settings.contactPhone ? `<br>Liên hệ: ${esc(settings.contactPhone)}` : ''}${settings.invoiceFooter ? `<br><i>${esc(settings.invoiceFooter)}</i>` : ''}</div></div>
     </div>
+    ${pays.length ? `<div class="card no-print"><h2>Đã thu</h2>${pays.map(p => `<p>${dateVN(p.date)} · <b>${money(p.amount)}</b> · ${esc(PAY_METHODS[p.method] || '')}${p.note ? ' · ' + esc(p.note) : ''}</p>`).join('')}</div>` : ''}
+    ${newer && inv.balance > 0 ? `<p class="tag yellow no-print">Số còn nợ đã chuyển sang hóa đơn ${esc(newer.id)}. Thu tiền ở hóa đơn mới nhất.</p>` : ''}
     <div class="row no-print">
+      ${staffPay && !newer && inv.balance > 0 ? '<button class="btn primary" data-pay>💰 Thu tiền</button>' : ''}
+      ${staffPay && !newer && !pays.length ? '<button class="btn secondary" data-debt>✏️ Sửa nợ kỳ trước</button>' : ''}
       <button class="btn primary" data-share>📤 Gửi (Zalo…)</button>
       <button class="btn secondary" data-png>🖼️ Lưu ảnh</button>
       <button class="btn secondary" data-pdf>📄 PDF / In</button>
@@ -75,6 +83,8 @@ export async function renderInvoice(root, ctx) {
     }
   };
   root.querySelector('[data-pdf]').onclick = () => window.print();
+  root.querySelector('[data-pay]')?.addEventListener('click', async () => { if (await openPayment(inv, profile)) { toast('Đã ghi nhận thu tiền.'); renderInvoice(root, ctx); } });
+  root.querySelector('[data-debt]')?.addEventListener('click', async () => { if (await openDebtEdit(inv, settings.roundingUnit ?? 1000)) { toast('Đã sửa nợ kỳ trước.'); renderInvoice(root, ctx); } });
 }
 
 // ---- Vẽ ảnh PNG rộng 1080 px (FR-INV-03) ----

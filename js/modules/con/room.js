@@ -9,6 +9,8 @@ import { ROOM_STATUS, ROOM_STATUS_CLASS, WATER_SOURCES, RENT_MODES } from '../..
 import { openRoomForm } from '../cfg/rooms.js';
 import { openTenantForm, tenantLine } from '../ten/tenantform.js';
 import { countPersons } from '../../calc/rent.js';
+import { listWhere } from '../../core/data.js';
+import { finishContract } from './settle.js';
 
 export async function renderRoom(root, ctx) {
   const { profile, go, arg: roomId } = ctx;
@@ -23,6 +25,7 @@ export async function renderRoom(root, ctx) {
     members = mm.filter(m => m.contractId === contract.id).sort((a, b) => a.memberNo - b.memberNo);
     tenants = tt;
   }
+  const pendingSet = contract ? (await listWhere('settlements', 'contractId', contract.id)).find(x => x.status === 'pending') : null;
   const today = todayVN();
   const tenantOf = id => tenants.find(t => t.id === id);
   const current = members.filter(m => !m.moveOut || m.moveOut > today);
@@ -51,7 +54,10 @@ export async function renderRoom(root, ctx) {
         <button class="btn primary" data-addp>＋ Thêm người ở</button></div>` : ''}`
     : `<div class="card"><p>Phòng chưa có hợp đồng.</p>
       ${can(profile, 'contracts.edit') && ['vacant', 'reserved'].includes(room.status) ? '<button class="btn primary big" data-new>＋ Khách mới</button>' : ''}</div>`}
-    <div class="row">${contract && can(profile, 'meters.edit') ? '<button class="btn secondary" data-gom>📝 Ghi số</button>' : ''}
+    ${pendingSet ? `<div class="card"><h2>Tất toán chờ duyệt</h2><p>Ngày trả ${dateVN(pendingSet.date)} · ${pendingSet.refund >= 0 ? 'hoàn trả' : 'khách đóng thêm'} <b>${money(Math.abs(pendingSet.refund))}</b> (cọc ${money(pendingSet.depositAmount)})${pendingSet.deductionNote ? ' · khấu trừ: ' + esc(pendingSet.deductionNote) : ''}</p>
+      ${can(profile, 'settlement.approve') ? '<button class="btn primary" data-approve>✔ Duyệt tất toán</button>' : '<p class="muted">Chờ Admin duyệt.</p>'}</div>` : ''}
+    <div class="row">${contract && can(profile, 'contracts.edit') ? '<button class="btn danger" data-settle>🚪 Trả phòng / tất toán</button>' : ''}
+      ${contract && can(profile, 'meters.edit') ? '<button class="btn secondary" data-gom>📝 Ghi số</button>' : ''}
       ${contract ? '<button class="btn secondary" data-goi>🧾 Hóa đơn</button>' : ''}
       ${can(profile, 'groups.edit') ? '<button class="btn secondary" data-editroom>Sửa thông tin phòng</button>' : ''}</div>
   </section>`;
@@ -59,6 +65,14 @@ export async function renderRoom(root, ctx) {
   const reload = () => renderRoom(root, ctx);
   root.querySelector('[data-back]').onclick = () => go('rooms');
   root.querySelector('[data-new]')?.addEventListener('click', () => go('newtenant:' + room.id));
+  root.querySelector('[data-settle]')?.addEventListener('click', () => go('settle:' + room.id));
+  root.querySelector('[data-approve]')?.addEventListener('click', async () => {
+    if (!await confirm2()) return;
+    await updateRecord('settlements', pendingSet.id, pendingSet, { status: 'approved', approvedBy: profile.uid });
+    await finishContract({ contract, room, members, date: pendingSet.date, finals: pendingSet.finalReadings, settlementId: pendingSet.id });
+    toast('Đã duyệt tất toán.'); reload();
+  });
+  async function confirm2() { const { confirmBox } = await import('../../core/ui.js'); return confirmBox('Duyệt tất toán?', 'Hợp đồng kết thúc, phòng chuyển sang Trống.', 'Duyệt'); }
   root.querySelector('[data-gom]')?.addEventListener('click', () => { localStorage.setItem('qlnt.billGroup', room.groupId); go('meters'); });
   root.querySelector('[data-goi]')?.addEventListener('click', () => { localStorage.setItem('qlnt.billGroup', room.groupId); go('invoices'); });
   root.querySelector('[data-editroom]')?.addEventListener('click', () => openRoomForm(room, { groups, types, rooms, onSaved: reload }));

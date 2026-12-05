@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.4.0)
+# Hướng dẫn sử dụng — Quản Lý Nhà Trọ (bản 1.5.0)
 
 ## Cài app lên máy
 - **iPhone / iPad:** mở link app bằng **Safari** → nút **Chia sẻ** → **Thêm vào MH chính**.
@@ -46,6 +46,12 @@ Người dọn vào sau: mở phòng → **Thêm người ở**. Người dọn 
 4. Ghi sai số: sửa trong Ghi số, nhập lý do. Hóa đơn chưa thu tiền được tính lại; đã thu thì phần chênh lệch sang hóa đơn tháng sau.
 
 Tháng khách mới vào: hóa đơn chỉ có tiền nhà từ ngày vào đến hết tháng; điện nước tính từ tháng sau.
+
+## Thu tiền
+Mở hóa đơn → **Thu tiền**, nhập số tiền khách đưa (thu nhiều lần được). Còn thiếu thì tự thành **Nợ kỳ trước** ở hóa đơn tháng sau; đưa dư thì thành **Trừ tiền trả trước**. Mục **Thu tiền** (trang chủ) liệt kê các phòng còn nợ.
+
+## Trả phòng
+Mở phòng → **Trả phòng / tất toán**: chọn ngày trả, nhập số cuối điện, nước, khấu trừ (nếu có, ghi lý do). App tính số tiền hoàn trả: cọc + tiền nhà những ngày chưa ở − điện nước cuối − nợ cũ − khấu trừ. User tất toán mà hoàn trả khác tiền cọc thì Admin phải duyệt.
 
 ## Bản mới
 Khi thấy thanh vàng **"Có bản cập nhật — chạm để tải lại"**, chạm vào để dùng bản mới.

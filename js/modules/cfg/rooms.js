@@ -7,13 +7,16 @@ import { listAll, addRecord, updateRecord } from '../../core/data.js';
 import { formModal } from '../../core/form.js';
 import { ROOM_STATUS, ROOM_STATUS_CLASS, WATER_SOURCES, opts } from '../../core/labels.js';
 import { pickEffective } from '../../calc/rent.js';
+import { roomStates } from '../../core/roomstate.js';
+import { money as fmtMoney } from '../../core/format.js';
 
 const FILTER_KEY = 'qlnt.roomsGroup';
 
 export async function renderRooms(root, ctx) {
   const { profile, go } = ctx;
-  const [groups, rooms, types, typePrices] = await Promise.all([
-    listAll('houseGroups'), listAll('rooms'), listAll('roomTypes'), listAll('roomTypePrices')]);
+  const [groups, rooms, types, typePrices, contracts, readings, invoices] = await Promise.all([
+    listAll('houseGroups'), listAll('rooms'), listAll('roomTypes'), listAll('roomTypePrices'), listAll('contracts'), listAll('meterReadings'), listAll('invoices')]);
+  const states = roomStates({ rooms, contracts, readings, invoices, period: todayVN().slice(0, 7) });
   const activeGroups = groups.filter(g => g.active !== false).sort((a, b) => a.code.localeCompare(b.code, 'vi'));
   const edit = can(profile, 'groups.edit');
   let gid = localStorage.getItem(FILTER_KEY) || '';
@@ -36,9 +39,9 @@ export async function renderRooms(root, ctx) {
       </div>` : `<div class="card"><p>Chưa có nhóm nhà. ${edit ? 'Vào Cài đặt → Nhóm nhà để tạo trước.' : ''}</p></div>`}
       <p class="muted">${shown.length} phòng${counts.length ? ' · ' + counts.map(([s, n]) => `${ROOM_STATUS[s]} ${n}`).join(' · ') : ''}</p>
       <div class="room-grid">${shown.map(r => `
-        <button class="room-card ${ROOM_STATUS_CLASS[r.status] || 'grey'}" data-room="${r.id}">
+        <button class="room-card ${states.get(r.id).cls}" data-room="${r.id}">
           <b class="code">${esc(r.code)}</b>
-          <span class="status">${esc(ROOM_STATUS[r.status] || '')}</span>
+          <span class="status">${esc(states.get(r.id).label)}${states.get(r.id).debt ? ' ' + fmtMoney(states.get(r.id).debt) : ''}</span>
           <small>${esc(gid ? '' : groupCode(r.groupId) + ' · ')}${esc(typeName(r.roomTypeId))}</small>
           <small>${rentOf(r.roomTypeId) != null ? money(rentOf(r.roomTypeId)) : 'Chưa có giá'}</small>
         </button>`).join('')}</div>

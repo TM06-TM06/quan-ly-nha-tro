@@ -22,6 +22,8 @@ import { renderImport } from './modules/ten/import.js';
 import { renderMeters } from './modules/inv/meters.js';
 import { renderInvoices } from './modules/inv/invoices.js';
 import { renderInvoice } from './modules/inv/invoice.js';
+import { renderDebts } from './modules/pay/debts.js';
+import { renderSettle } from './modules/con/settle.js';
 import { can } from './core/perm.js';
 
 const root = $('#app');
@@ -34,13 +36,14 @@ const NAV = [
   { id: 'rooms', icon: '🚪', label: 'Phòng' },
   { id: 'meters', icon: '📝', label: 'Ghi số', perm: 'meters.edit' },
   { id: 'invoices', icon: '🧾', label: 'Hóa đơn' },
+  { id: 'debts', icon: '💰', label: 'Thu tiền', perm: 'payments.edit', more: true },
   { id: 'tenants', icon: '👥', label: 'Khách thuê', perm: 'tenants.view', more: true },
   { id: 'settings', icon: '⚙️', label: 'Cài đặt' },
 ];
 const SCREENS = {
   home: renderHome, rooms: renderRooms, settings: renderSettings, users: renderUsers,
   room: renderRoom, newtenant: renderNewTenant, tenants: renderTenants, import: renderImport,
-  meters: renderMeters, invoices: renderInvoices, invoice: renderInvoice,
+  meters: renderMeters, invoices: renderInvoices, invoice: renderInvoice, debts: renderDebts, settle: renderSettle,
   groups: renderGroups, roomtypes: renderRoomTypes, prices: renderPrices, tariffs: renderTariffs, bank: renderBank, general: renderGeneral,
 };
 
@@ -59,7 +62,7 @@ function shell(current) {
 }
 
 // Màn hình có tham số: 'room:<id>', 'newtenant:<roomId>'.
-const PARENT = { room: 'rooms', newtenant: 'rooms', import: 'tenants', invoice: 'invoices' };
+const PARENT = { room: 'rooms', newtenant: 'rooms', import: 'tenants', invoice: 'invoices', settle: 'rooms' };
 export function go(target) {
   const [id, arg] = String(target).split(':');
   location.hash = target;

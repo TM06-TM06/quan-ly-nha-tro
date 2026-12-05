@@ -157,6 +157,7 @@ export async function renderNewTenant(root, ctx) {
       ...['tap', 'well'].filter(w => ws.includes(w)).map(w => ({ key: w, label: `Chỉ số ${WATER_SOURCES[w].toLowerCase()} đầu (m³)`, type: 'number', min: 0, required: true }))];
   }
   function step4(body) {
+    if (!Object.keys(st.readings).length && room()?.lastFinalReadings) st.readings = { ...room().lastFinalReadings }; // FR-CON-06: số cuối khách trước
     const c = st.contract, fm = firstMonthRent(c.rent, c.startDate);
     const ws = room()?.waterSources || [];
     body.innerHTML = `<form class="card" novalidate>${formHtml(rFields(), st.readings)}
