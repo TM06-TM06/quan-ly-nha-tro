@@ -52,8 +52,8 @@ export async function renderRoom(root, ctx) {
           ${m.role !== 'rep' ? `<button class="btn secondary" data-leave="${m.id}">Rời phòng</button>` : ''}</div></div>`; }).join('')}
         ${left.length ? `<details><summary>Đã rời (${left.length})</summary>${left.map(m => `<p>${tenantOf(m.tenantId) ? tenantLine(tenantOf(m.tenantId)) : '?'} · rời ${dateVN(m.moveOut)}</p>`).join('')}</details>` : ''}
         <button class="btn primary" data-addp>＋ Thêm người ở</button></div>` : ''}`
-    : `<div class="card"><p>Phòng chưa có hợp đồng.</p>
-      ${can(profile, 'contracts.edit') && ['vacant', 'reserved'].includes(room.status) ? '<button class="btn primary big" data-new>＋ Khách mới</button>' : ''}</div>`}
+    : `<div class="card"><p>Phòng chưa có hợp đồng trong app. Khách đang ở sẵn thì bấm nút dưới để xếp người vào phòng (nhập ngày vào ở thật và chỉ số chốt gần nhất).</p>
+      ${can(profile, 'contracts.edit') ? '<button class="btn primary big" data-new>＋ Xếp người vào phòng / khách mới</button>' : ''}</div>`}
     ${pendingSet ? `<div class="card"><h2>Tất toán chờ duyệt</h2><p>Ngày trả ${dateVN(pendingSet.date)} · ${pendingSet.refund >= 0 ? 'hoàn trả' : 'khách đóng thêm'} <b>${money(Math.abs(pendingSet.refund))}</b> (cọc ${money(pendingSet.depositAmount)})${pendingSet.deductionNote ? ' · khấu trừ: ' + esc(pendingSet.deductionNote) : ''}</p>
       ${can(profile, 'settlement.approve') ? '<button class="btn primary" data-approve>✔ Duyệt tất toán</button>' : '<p class="muted">Chờ Admin duyệt.</p>'}</div>` : ''}
     <div class="row">${contract && can(profile, 'contracts.edit') ? '<button class="btn danger" data-settle>🚪 Trả phòng / tất toán</button>' : ''}

@@ -27,7 +27,7 @@ export async function renderNewTenant(root, ctx) {
   const today = todayVN();
   const activeIds = new Set(contracts.filter(c => c.status !== 'settled' && !c.cancelled).map(c => c.id));
   const busyTenant = new Set(members.filter(m => activeIds.has(m.contractId) && (!m.moveOut || m.moveOut > today)).map(m => m.tenantId));
-  const free = rooms.filter(r => !r.currentContractId && ['vacant', 'reserved'].includes(r.status));
+  const free = rooms.filter(r => !r.currentContractId); // mọi phòng chưa có hợp đồng, kể cả phòng đang có khách ở sẵn
   const gName = id => groups.find(g => g.id === id)?.name || '';
 
   const st = { step: 1, roomId: free.some(r => r.id === arg) ? arg : null, people: [], repId: null, contract: null, readings: {} };
@@ -68,8 +68,8 @@ export async function renderNewTenant(root, ctx) {
   function step1(body) {
     body.innerHTML = free.length ? `<div class="room-grid">${free.sort((a, b) => (gName(a.groupId) + a.code).localeCompare(gName(b.groupId) + b.code, 'vi', { numeric: true })).map(r =>
       `<button class="room-card ${r.status === 'reserved' ? 'blue' : 'grey'}" data-pick="${r.id}"><b class="code">${esc(r.code)}</b><small>${esc(gName(r.groupId))}</small>
-        <span class="status">${r.status === 'reserved' ? 'Đã cọc' : 'Trống'}</span></button>`).join('')}</div>`
-      : '<div class="card"><p>Không có phòng trống. Phòng đang có hợp đồng phải tất toán trước khi nhận khách mới.</p></div>';
+        <span class="status">${{ reserved: 'Đã cọc', occupied: 'Có khách, chưa có hợp đồng', leaving: 'Sắp trống', repair: 'Đang sửa' }[r.status] || 'Trống'}</span></button>`).join('')}</div>`
+      : '<div class="card"><p>Phòng nào cũng đã có hợp đồng. Phòng đang có hợp đồng phải tất toán trước khi nhận khách mới. Chưa có phòng thì tạo ở Cài đặt → Phòng.</p></div>';
     body.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { st.roomId = b.dataset.pick; st.step = 2; draw(); });
   }
 
