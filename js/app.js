@@ -1,0 +1,121 @@
+// Khởi động app, kiểm tra đăng nhập, điều hướng giữa các màn hình (SCR-xx) — sheet 04, sheet 09.
+import { APP_VERSION, APP_NAME_DEFAULT } from './config.js';
+import { isConfigured, getFirebase } from './core/firebase.js';
+import { loadProfile, signOut } from './core/auth.js';
+import { $, toast, applyFontSize } from './core/ui.js';
+import { esc } from './core/format.js';
+import { renderLogin } from './modules/auth/login.js';
+import { renderHome } from './modules/sys/home.js';
+import { renderSettings } from './modules/cfg/settings.js';
+import { renderUsers } from './modules/auth/users.js';
+
+const root = $('#app');
+let profile = null;
+let appName = APP_NAME_DEFAULT;
+
+// Menu theo thiết bị (sheet 09 'Điều hướng'): điện thoại 5 mục, iPad 7, máy tính 9. Bước 2 chỉ có các mục đã làm.
+const NAV = [
+  { id: 'home', icon: '🏠', label: 'Trang chủ' },
+  { id: 'settings', icon: '⚙️', label: 'Cài đặt' },
+];
+const SCREENS = { home: renderHome, settings: renderSettings, users: renderUsers };
+
+function shell(current) {
+  root.innerHTML = `
+    <div class="layout">
+      <nav class="nav" aria-label="Menu chính">
+        <div class="brand">🏘️ ${esc(appName)}</div>
+        ${NAV.map(n => `<button class="nav-item ${n.id === current ? 'active' : ''}" data-go="${n.id}">
+          <span class="ico" aria-hidden="true">${n.icon}</span><span>${n.label}</span></button>`).join('')}
+      </nav>
+      <div class="content"><div id="sync" class="sync" aria-live="polite"></div><div id="screen"></div></div>
+    </div>`;
+  root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  updateSync();
+}
+
+export function go(id) {
+  location.hash = id;
+  shell(SCREENS[id] ? (NAV.some(n => n.id === id) ? id : 'settings') : 'home');
+  const render = SCREENS[id] || renderHome;
+  Promise.resolve(render($('#screen'), { profile, go, toast })).catch(err => {
+    console.error(err);
+    toast('Không mở được màn hình: ' + (err.code === 'permission-denied' ? 'không có quyền' : err.message), 'err', 6000);
+  });
+}
+
+// Biểu tượng trạng thái mạng / đồng bộ — FR-SYS-05.
+function updateSync() {
+  const el = $('#sync');
+  if (el) el.textContent = navigator.onLine ? '' : '⚠️ Đang mất mạng — dữ liệu ghi sẽ tự đồng bộ khi có mạng';
+}
+addEventListener('online', updateSync);
+addEventListener('offline', updateSync);
+
+// Thanh 'Có bản cập nhật' — FR-SYS-08, NFR-13.
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    const offer = w => {
+      const bar = document.createElement('button');
+      bar.className = 'update-bar';
+      bar.textContent = 'Có bản cập nhật — chạm để tải lại';
+      bar.onclick = () => w.postMessage('SKIP_WAITING');
+      document.body.appendChild(bar);
+    };
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); });
+    });
+  });
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
+
+async function start() {
+  applyFontSize();
+  registerSW();
+  document.title = appName;
+  if (!isConfigured()) {
+    root.innerHTML = `<main class="login"><h1>${esc(appName)}</h1>
+      <div class="card"><h2>Chưa kết nối máy chủ</h2>
+      <p>App chưa có cấu hình Firebase. Dán đoạn <code>firebaseConfig</code> vào file <code>js/config.js</code> (xem docs/SETUP-FIREBASE.md).</p>
+      <p class="muted">Phiên bản ${APP_VERSION}</p></div></main>`;
+    return;
+  }
+  let fbx;
+  try { fbx = await getFirebase(); }
+  catch (e) {
+    root.innerHTML = `<main class="login"><h1>${esc(appName)}</h1><div class="card"><p>Không tải được thư viện. Kiểm tra mạng rồi mở lại app.</p></div></main>`;
+    return;
+  }
+  const { auth, db, fb } = fbx;
+  fb.onAuthStateChanged(auth, async user => {
+    if (!user) {
+      profile = null;
+      renderLogin(root, { appName, onSignedIn: p => { profile = p; go('home'); } });
+      return;
+    }
+    try {
+      profile = await loadProfile(user.uid);
+    } catch { profile = null; }
+    if (!profile || profile.active !== true) {
+      await signOut();
+      toast('Tài khoản đã bị khóa, liên hệ Admin.', 'err', 6000);
+      return;
+    }
+    // Tên app từ Cài đặt chung (FR-CFG-08) nếu có.
+    try {
+      const s = await fb.getDoc(fb.doc(db, 'settings', 'app'));
+      if (s.exists() && s.data().appName) { appName = s.data().appName; document.title = appName; }
+    } catch { /* offline lần đầu: dùng tên mặc định */ }
+    // Theo dõi hồ sơ: bị khóa thì đăng xuất ngay (TC-26).
+    fb.onSnapshot(fb.doc(db, 'users', user.uid), snap => {
+      if (!snap.exists() || snap.data().active !== true) { signOut().then(() => location.reload()); }
+    }, () => {});
+    go((location.hash || '#home').slice(1));
+  });
+}
+
+start();
