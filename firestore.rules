@@ -1,0 +1,77 @@
+rules_version = '2';
+// Luật phân quyền máy chủ — sheet 05 (đặc tả v1.4), D-16, D-19, FR-AUTH-02.
+// Mọi quyền kiểm tra ở đây, không chỉ ẩn nút trong app.
+// Tài khoản bị khóa (users/{uid}.active != true) không đọc/ghi được gì (TC-26).
+// Không xóa cứng bản ghi (FR-SYS-09): chỉ đặt cancelled = true + lý do.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function meRef() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function me() { return get(meRef()).data; }
+    function active() { return signedIn() && exists(meRef()) && me().active == true; }
+    function role() { return me().role; }
+    function isAdmin() { return active() && role() == 'admin'; }
+    function isStaff() { return active() && role() in ['admin', 'user']; }   // Admin + User
+    function anyRole() { return active(); }                                  // Admin + User + Chủ nhà – chỉ xem
+
+    // Người dùng — FR-AUTH-03: chỉ Admin tạo/sửa (vai trò, khóa/mở). Mỗi người đọc được hồ sơ của mình.
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow create, update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Cài đặt chung — FR-CFG-08 (chỉ Admin sửa, Q-25).
+    match /settings/{docId} {
+      allow read: if anyRole();
+      allow write: if isAdmin();
+    }
+
+    // Nhóm nhà, phòng — FR-CFG-01/03: Admin + User (D-19).
+    match /houseGroups/{id} { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+    match /rooms/{id}       { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+
+    // Loại phòng, giá thuê, đơn giá, biểu giá điện — chỉ Admin sửa (D-19).
+    match /roomTypes/{id}      { allow read: if anyRole(); allow write: if isAdmin(); }
+    match /roomTypePrices/{id} { allow read: if anyRole(); allow write: if isAdmin(); }
+    match /priceRules/{id}     { allow read: if anyRole(); allow write: if isAdmin(); }
+    match /electricTariffs/{id}{ allow read: if anyRole(); allow write: if isAdmin(); }
+
+    // Tài khoản ngân hàng & QR — FR-CFG-07: chỉ Admin sửa (Q-25); mọi vai trò đọc để hiện trên hóa đơn.
+    match /bankAccounts/{id}   { allow read: if anyRole(); allow write: if isAdmin(); }
+
+    // Dữ liệu cá nhân khách thuê — FR-TEN: chỉ Admin + User; Chủ nhà – chỉ xem không đọc được (NFR-07).
+    match /tenants/{id}         { allow read, create, update: if isStaff(); allow delete: if isAdmin(); }
+    match /tenantPhotos/{id}    { allow read, create, update: if isStaff(); allow delete: if isStaff(); } // xóa ảnh theo hạn (FR-TEN-08)
+    match /contractMembers/{id} { allow read, create, update: if isStaff(); allow delete: if false; }
+
+    // Hợp đồng, chỉ số, hóa đơn, thu tiền, điều chỉnh, chi phí — Admin + User ghi, mọi vai trò đọc.
+    match /contracts/{id}         { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+    match /meterReadings/{id}     { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+    match /invoices/{id}          { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+    match /payments/{id}          { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+    match /adjustments/{id}       { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+    match /expenses/{id}          { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+    match /expenseCategories/{id} { allow read: if anyRole(); allow create, update: if isStaff(); allow delete: if false; }
+
+    // Tất toán — FR-CON-05, Q-08, Q-25: User chỉ được tự 'approved' khi hoàn trả = tiền cọc; còn lại chờ Admin duyệt.
+    match /settlements/{id} {
+      allow read: if anyRole();
+      allow create, update: if isAdmin()
+        || (isStaff() && (request.resource.data.status != 'approved'
+                          || request.resource.data.refund == request.resource.data.depositAmount));
+      allow delete: if false;
+    }
+
+    // Khóa sổ — FR-SYS-03: Admin + User (D-19).
+    match /periodLocks/{id} { allow read: if anyRole(); allow create, update, delete: if isStaff(); }
+
+    // Nhật ký — FR-SYS-02: mọi vai trò xem; chỉ ghi thêm, đúng người ghi; không sửa/xóa.
+    match /auditLogs/{id} {
+      allow read: if anyRole();
+      allow create: if isStaff() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
